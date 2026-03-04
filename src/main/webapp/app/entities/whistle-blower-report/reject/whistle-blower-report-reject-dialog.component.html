@@ -1,0 +1,39 @@
+<form *ngIf="whistleBlowerReport" name="rejectForm" (ngSubmit)="confirmReject(whistleBlowerReport.id!)">
+  <div class="modal-header">
+    <h4 class="modal-title" data-cy="whistleBlowerReportRejectDialogHeading" jhiTranslate="entity.reject.title">
+      Confirm reject operation
+    </h4>
+
+    <!-- Proper Bootstrap 5 close button -->
+    <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+  </div>
+
+  <div class="modal-body">
+    <jhi-alert-error></jhi-alert-error>
+    <p
+      id="jhi-reject-whistleBlowerReport-heading"
+      jhiTranslate="fraudMgtApp.whistleBlowerReport.reject.question"
+      [translateValues]="{ id: whistleBlowerReport.id }"
+    >
+      Are you sure you want to reject Whistle Blower Report {{ whistleBlowerReport.id }}?
+    </p>
+
+    <!-- Inline error message if reject fails -->
+    <div *ngIf="errorMsg" class="alert alert-danger mt-2">{{ errorMsg }}</div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="isSubmitting">
+      <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+    </button>
+
+    <button id="jhi-confirm-reject-whistleBlowerReport" data-cy="entityConfirmRejectButton" type="submit" class="btn btn-danger" [disabled]="isSubmitting">
+      <ng-container *ngIf="!isSubmitting; else submitting">
+        <fa-icon icon="times"></fa-icon>&nbsp;<span jhiTranslate="entity.action.reject">Reject</span>
+      </ng-container>
+      <ng-template #submitting>
+        <fa-icon icon="spinner" [spin]="true"></fa-icon>&nbsp;Rejecting...
+      </ng-template>
+    </button>
+  </div>
+</form> 

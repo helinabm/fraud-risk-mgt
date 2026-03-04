@@ -1,0 +1,138 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="whistleBlowerReport">
+      <h2 data-cy="whistleBlowerReportDetailsHeading">
+        <span jhiTranslate="fraudMgtApp.whistleBlowerReport.detail.title">Whistle Blower Report</span>
+      </h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.fullName">Full Name</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.fullName }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.genderType">Gender Type</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'fraudMgtApp.Gender.' + whistleBlowerReport.genderType }}">{{ whistleBlowerReport.genderType }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.emailAdress">Email Adress</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.emailAdress }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.phone">Phone</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.phone }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.organization">Organization</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.organization }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.message">Message</span></dt>
+        <dd>
+          <span [innerHTML]="(whistleBlowerReport.message) | slice: 0:50"></span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.attachment">Attachment</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.attachment">
+            <a
+              (click)="openFile(whistleBlowerReport.attachment, whistleBlowerReport.attachmentContentType)"
+              jhiTranslate="entity.action.open"
+              >Open</a
+            >
+            {{ whistleBlowerReport.attachmentContentType }}, {{ byteSize(whistleBlowerReport.attachment) }}
+          </div>
+        </dd>
+
+
+
+        <dt><span>Additional Attachments</span></dt>
+        <dd>
+          <ul *ngIf="whistleBlowerReport?.additionalAttachments?.length">
+            <li *ngFor="let attachment of whistleBlowerReport.additionalAttachments || []; let i = index">
+              <a
+                *ngIf="whistleBlowerReport?.additionalAttachmentsContentTypes?.[i]"
+                [href]="'data:' + (whistleBlowerReport.additionalAttachmentsContentTypes?.[i] || 'application/octet-stream') + ';base64,' + attachment"
+                download="attachment-{{ i + 1 }}"
+              >
+                Download Attachment {{ i + 1 }}
+              </a>
+              <span *ngIf="whistleBlowerReport?.additionalAttachmentsContentTypes?.[i]">
+                ({{ whistleBlowerReport.additionalAttachmentsContentTypes?.[i] }})
+              </span>
+            </li>
+          </ul>
+        </dd>
+
+
+
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.position">Position</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.position }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.zone">Zone</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.zone }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.description">Description</span></dt>
+        <dd>
+          <span>{{ whistleBlowerReport.description }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.division">Division</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.division">
+            <a [routerLink]="['/division', whistleBlowerReport.division.id, 'view']">{{ whistleBlowerReport.division.divisionName }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.department">Department</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.department">
+            <a [routerLink]="['/department', whistleBlowerReport.department.id, 'view']">{{
+              whistleBlowerReport.department.departmentName
+            }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.branch">Branch</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.branch">
+            <a [routerLink]="['/branch', whistleBlowerReport.branch.id, 'view']">{{ whistleBlowerReport.branch.branchName }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.region">Region</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.region">
+            <a [routerLink]="['/region', whistleBlowerReport.region.id, 'view']">{{ whistleBlowerReport.region.regionName }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.city">City</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.city">
+            <a [routerLink]="['/city', whistleBlowerReport.city.id, 'view']">{{ whistleBlowerReport.city.cityName }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.subCity">Sub City</span></dt>
+        <dd>
+          <div *ngIf="whistleBlowerReport.subCity">
+            <a [routerLink]="['/sub-city', whistleBlowerReport.subCity.id, 'view']">{{ whistleBlowerReport.subCity.subCityName }}</a>
+          </div>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+      </button>
+
+      <button type="button" [disabled]="isDisabled" [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+      </button>
+    </div>
+  </div>
+</div>

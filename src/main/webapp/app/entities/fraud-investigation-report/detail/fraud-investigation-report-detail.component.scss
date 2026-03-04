@@ -1,0 +1,58 @@
+:host {
+    display: block;
+    max-width: 100%;
+  }
+  
+  .d-flex {
+    overflow-x: hidden;
+  }
+  
+  .col-8 {
+    max-width: 100%;
+  }
+  
+  #reportContent,
+  .jh-entity-details,
+  .jh-entity-details dd,
+  .jh-entity-details dt,
+  .jh-entity-details span {
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+  
+  .annex-table-container {
+    margin-top: 20px;
+  }
+  
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .table th,
+  .table td {
+    padding: 8px;
+    border: 1px solid #dee2e6;
+    white-space: nowrap;
+  }
+  
+  .table th {
+    background-color: #f5f5f5;
+    color: #333;
+    font-weight: bold;
+  }
+  
+  .table-striped tbody tr:nth-of-type(odd) {
+    background-color: #f9f9f9;
+  }
+  
+  .table-striped tbody tr:hover {
+    background-color: #e9ecef;
+  }
+  

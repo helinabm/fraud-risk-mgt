@@ -1,0 +1,24 @@
+<!-- <jhi-page-ribbon></jhi-page-ribbon> -->
+
+<!-- <div>
+  <router-outlet name="navbar"></router-outlet>
+</div>
+
+<div class="container-fluid">
+  <div class="card jh-card">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+<jhi-footer></jhi-footer> -->
+<div class="main-wrapper d-flex flex-column min-vh-100">
+  <div class="flex-grow-1">
+    <router-outlet name="navbar"></router-outlet>
+    <div class="container-fluid" style="height: 100%;">
+      <div class="card jh-card">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+
+  <jhi-footer></jhi-footer>
+</div>

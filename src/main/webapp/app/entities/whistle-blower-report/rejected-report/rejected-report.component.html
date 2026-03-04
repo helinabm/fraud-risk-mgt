@@ -1,0 +1,276 @@
+<div>
+  <h2 id="page-heading" data-cy="WhistleBlowerReportHeading">
+    <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.title">Whistle Blower Reports</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="loadRejectedReports()" [disabled]="isLoading">
+        <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
+        <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button id="jh-create-entity" data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-whistle-blower-report"
+        [routerLink]="['/whistle-blower-report/new']">
+        <fa-icon icon="plus"></fa-icon>
+        <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.createLabel"> Create a new Whistle Blower Report
+        </span>
+      </button>
+    </div>
+  </h2>
+  <!-- <input type="text" placeholder="Filter by Region" [(ngModel)]="searchQuery" #filterInput> -->
+  <div class="filter-container" >
+    <input class="filter-input" type="text" placeholder="Filter by Name" [(ngModel)]="nameFilter">
+    <select class="filter-dropdown" [(ngModel)]="genderFilter">
+      <option value="">Filter by Gender</option>
+      <option value="MALE">Male</option>
+      <option value="FEMALE">Female</option>
+    </select>
+    <input class="filter-input" type="text" placeholder="Filter by Email" [(ngModel)]="emailFilter">
+    <input class="filter-input" type="text" placeholder="Filter by Phone" [(ngModel)]="phoneFilter">
+    <input class="filter-input" type="text" placeholder="Filter by Organization" [(ngModel)]="organizationFilter">
+    <button class="filter-button" (click)="filterResults()">Search</button>
+    <button class="filter-button" (click)="cancelSearch()">Clear</button>
+  </div>
+  <!-- <div *ngIf="isLoading">
+    Loading...
+  </div> -->
+
+  <jhi-alert-error></jhi-alert-error>
+
+  <jhi-alert></jhi-alert>
+  <div>
+    <div class="alert alert-warning" id="no-result" *ngIf="whistleBlowerReports?.length === 0">
+      <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.notFound">No Whistle Blower Reports found</span>
+    </div>
+
+    <div class="table-responsive table-entities" id="entities" *ngIf="whistleBlowerReports && whistleBlowerReports.length > 0">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending"
+            (sortChange)="navigateToWithComponentValues()">
+            <!-- <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th> -->
+            <th scope="col" jhiSortBy="fullName">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.fullName">Full Name</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="genderType">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.genderType">Gender Type</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="emailAdress">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.emailAdress">Email Adress</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="phone">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.phone">Phone</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="organization">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.organization">Organization</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="message">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.message">Message</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="attachment">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.attachment">Attachment</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+
+            <th scope="col" jhiSortBy="position">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.position">Position</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="zone">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.zone">Zone</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="description">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.description">Description</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="division.id">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.division">Division</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="department.id">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.department">Department</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="branch.id">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.branch">Branch</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="region.id">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.region">Region</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="city.id">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.city">City</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="subCity.id">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.whistleBlowerReport.subCity">Sub City</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col">Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let whistleBlowerReport of whistleBlowerReports; trackBy: trackId">
+            <tr data-cy="entityTable">
+              <!-- <span *ngIf="whistleBlowerReport.reportStatus !== 'IN_PROGRESS'" /> -->
+              <!-- <td>
+              <a [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'view']">{{ whistleBlowerReport.id
+                }}</a>
+            </td> -->
+              <td>{{ whistleBlowerReport.fullName }}</td>
+              <td jhiTranslate="{{ 'fraudMgtApp.Gender.' + whistleBlowerReport.genderType }}">{{
+                whistleBlowerReport.genderType }}</td>
+              <td>{{ whistleBlowerReport.emailAdress }}</td>
+              <td>{{ whistleBlowerReport.phone }}</td>
+              <td>{{ whistleBlowerReport.organization }}</td>
+              <td><span [innerHTML]="(whistleBlowerReport.message) | slice: 0:50"></span></td>
+              
+              <td>
+                <a *ngIf="whistleBlowerReport.attachment"
+                  (click)="openFile(whistleBlowerReport.attachment, whistleBlowerReport.attachmentContentType)"
+                  jhiTranslate="entity.action.open">Open</a>
+                <span *ngIf="whistleBlowerReport.attachment">{{ whistleBlowerReport.attachmentContentType }}, {{
+                  byteSize(whistleBlowerReport.attachment) }}</span>
+              </td>
+              <td>{{ whistleBlowerReport.position }}</td>
+              <td>{{ whistleBlowerReport.zone }}</td>
+              <td>{{ whistleBlowerReport.description }}</td>
+              <td>
+                <div *ngIf="whistleBlowerReport.division">
+                  <a [routerLink]="['/division', whistleBlowerReport.division.id, 'view']">{{
+                    whistleBlowerReport.division.divisionName }}</a>
+                </div>
+              </td>
+              <td>
+                <div *ngIf="whistleBlowerReport.department">
+                  <a [routerLink]="['/department', whistleBlowerReport.department.id, 'view']">{{
+                    whistleBlowerReport.department.departmentName }}</a>
+                </div>
+              </td>
+              <td>
+                <div *ngIf="whistleBlowerReport.branch">
+                  <a [routerLink]="['/branch', whistleBlowerReport.branch.id, 'view']">{{
+                    whistleBlowerReport.branch.branchName }}</a>
+                </div>
+              </td>
+              <td>
+                <div *ngIf="whistleBlowerReport.region">
+                  <a [routerLink]="['/region', whistleBlowerReport.region.id, 'view']">{{
+                    whistleBlowerReport.region.regionName }}</a>
+                </div>
+              </td>
+              <td>
+                <div *ngIf="whistleBlowerReport.city">
+                  <a [routerLink]="['/city', whistleBlowerReport.city.id, 'view']">{{ whistleBlowerReport.city.cityName
+                    }}</a>
+                </div>
+              </td>
+              <td>
+                <div *ngIf="whistleBlowerReport.subCity">
+                  <a [routerLink]="['/sub-city', whistleBlowerReport.subCity.id, 'view']">{{
+                    whistleBlowerReport.subCity.subCityName }}</a>
+                </div>
+              </td>
+              <td>
+                <div *ngIf="whistleBlowerReport.reportStatus">{{whistleBlowerReport.reportStatus }}
+                </div>
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <button type="submit" [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'view']"
+                    class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye"></fa-icon>
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </button>
+
+                  <button *jhiHasAnyAuthority="['ROLE_ADMIN']" type="submit"
+                    [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'edit']"
+                    class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt"></fa-icon>
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </button>
+                  <!-- <button *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']" type="submit"
+                  (click)="onAssignButtonClick(whistleBlowerReport)" class="btn btn-info btn-sm"
+                  data-cy="entityAssignButton">
+                  <fa-icon icon="pencil-alt"></fa-icon>
+                  <span class="d-none d-md-inline" jhiTranslate="entity.action.assign">Assign</span>
+                </button> -->
+                  <!-- <button type="submit" (click)="rejectWhistleBlower(whistleBlowerReport)" class="btn btn-danger btn-sm"
+                  data-cy="entityRejectButton">
+                  <fa-icon icon="times"></fa-icon>
+                  <span class="d-none d-md-inline">Reject</span>
+                </button> -->
+                  <!-- <button (click)="updateReportStatus(whistleBlowerReport.id, ReportStatus.REJECTED)">Reject Report</button> -->
+                  <!-- <button type="submit" (click)="delete(whistleBlowerReport)" class="btn btn-danger btn-sm"
+                  data-cy="entityDeleteButton">
+                  <fa-icon icon="times"></fa-icon>
+                  <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                </button> -->
+                </div>
+              </td>
+              <!-- </div> -->
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+      <a (click)="back()">Back</a>
+    </div>
+
+    <div *ngIf="whistleBlowerReports && whistleBlowerReports.length > 0">
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination [collectionSize]="totalItems" [page]="page" [pageSize]="itemsPerPage" [maxSize]="5"
+          [rotate]="true" [boundaryLinks]="true" (pageChange)="navigateToPage($event)"></ngb-pagination>
+      </div>
+    </div>
+  </div>
+</div>

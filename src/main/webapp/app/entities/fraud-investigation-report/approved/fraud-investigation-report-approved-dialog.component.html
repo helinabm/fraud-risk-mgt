@@ -1,0 +1,39 @@
+<form *ngIf="fraudInvestigationReport" name="approveForm" (ngSubmit)="confirmApprove(fraudInvestigationReport.id!)">
+  <div class="modal-header">
+    <h4 class="modal-title" data-cy="fraudInvestigationReportApprovedDialogHeading" jhiTranslate="entity.approve.title">
+      Confirm approval operation
+    </h4>
+
+    <!-- Proper Bootstrap 5 close button -->
+    <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+  </div>
+
+  <div class="modal-body">
+    <jhi-alert-error></jhi-alert-error>
+    <p
+      id="jhi-approve-fraudInvestigationReport-heading"
+      jhiTranslate="fraudMgtApp.fraudInvestigationReport.approve.question"
+      [translateValues]="{ id: fraudInvestigationReport.id }"
+    >
+      Are you sure you want to approve Whistle Blower Report {{ fraudInvestigationReport.id }}?
+    </p>
+
+    <!-- Inline error message if approve fails -->
+    <div *ngIf="errorMsg" class="alert alert-danger mt-2">{{ errorMsg }}</div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="isSubmitting">
+      <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+    </button>
+
+    <button id="jhi-confirm-approve-fraudInvestigationReport" data-cy="entityConfirmApproButton" type="submit" class="btn btn-danger" [disabled]="isSubmitting">
+      <ng-container *ngIf="!isSubmitting; else submitting">
+        <fa-icon icon="check"></fa-icon>&nbsp;<span jhiTranslate="entity.action.approve">Approve</span>
+      </ng-container>
+      <ng-template #submitting>
+        <fa-icon icon="spinner" [spin]="true"></fa-icon>&nbsp;Approving...
+      </ng-template>
+    </button>
+  </div>
+</form>

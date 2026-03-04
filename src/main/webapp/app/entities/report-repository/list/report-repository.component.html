@@ -1,0 +1,133 @@
+<div>
+    <h2 id="page-heading" data-cy="reportRepositoryHeading">
+      <span jhiTranslate="fraudMgtApp.reportRepository.home.title">reportRepository</span>
+  
+      <div class="d-flex justify-content-end">
+
+        <button class="btn btn-success me-2" (click)="exportRepositories()">
+    <fa-icon icon="file-export"></fa-icon>
+    <span>Export</span>
+  </button>
+
+  <button class="btn btn-secondary me-2">
+    <fa-icon icon="file-import"></fa-icon>
+    <span>Import</span>
+    <input type="file" accept=".csv" (change)="importRepositories($event)" hidden />
+  </button>
+        <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
+          <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
+          <span jhiTranslate="fraudMgtApp.reportRepository.home.refreshListLabel">Refresh list</span>
+        </button>
+  
+        <button
+          id="jh-create-entity"
+          data-cy="entityCreateButton"
+          class="btn btn-primary jh-create-entity create-reportRepository"
+          [routerLink]="['/report-repository/new']"
+        >
+          <fa-icon icon="plus"></fa-icon>
+          <span jhiTranslate="fraudMgtApp.reportRepository.home.createLabel"> Create a new reportRepository </span>
+        </button>
+      </div>
+    </h2>
+  
+    <jhi-alert-error></jhi-alert-error>
+  
+    <jhi-alert></jhi-alert>
+  
+    <div class="alert alert-warning" id="no-result" *ngIf="reportRepository?.length === 0">
+      <span jhiTranslate="fraudMgtApp.reportRepository.home.notFound">No reportRepository found</span>
+    </div>
+  
+    <div class="table-responsive table-entities" id="entities" *ngIf="reportRepository && reportRepository.length > 0">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending" (sortChange)="navigateToWithComponentValues()">
+            <th scope="col" jhiSortBy="reportRepositoryName">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.reportRepository.reportRepositoryName">Report Repository Name</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <!-- <th scope="col" jhiSortBy="attachment">
+              <div class="d-flex">
+                <span jhiTranslate="fraudMgtApp.reportRepository.attachment">Attachment</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th> -->
+            <th scope="col" jhiSortBy="description">
+                <div class="d-flex">
+                  <span jhiTranslate="fraudMgtApp.reportRepository.description">Description</span>
+                  <fa-icon class="p-1" icon="sort"></fa-icon>
+                </div>
+              </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reportRepository of reportRepository; trackBy: trackId" data-cy="entityTable">
+            <td>{{ reportRepository.reportRepositoryName }}</td>
+            <!-- <td>
+              <a
+                *ngIf="reportRepository.attachment"
+                (click)="openFile(reportRepository.attachment, reportRepository.attachmentContentType)"
+                jhiTranslate="entity.action.open"
+                >Open</a
+              >
+              <span *ngIf="reportRepository.attachment"
+                >{{ reportRepository.attachmentContentType }}, {{ byteSize(reportRepository.attachment) }}</span
+              >
+            </td> -->
+            <td>{{ reportRepository.description }}</td>
+            <td class="text-end">
+              <div class="btn-group">
+                <button
+                  type="submit"
+                  [routerLink]="['/report-repository', reportRepository.id, 'view']"
+                  class="btn btn-info btn-sm"
+                  data-cy="entityDetailsButton"
+                >
+                  <fa-icon icon="eye"></fa-icon>
+                  <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                </button>
+  
+                <button
+                  type="submit"
+                  [routerLink]="['/report-repository', reportRepository.id, 'edit']"
+                  class="btn btn-primary btn-sm"
+                  data-cy="entityEditButton"
+                >
+                  <fa-icon icon="pencil-alt"></fa-icon>
+                  <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                </button>
+  
+                <button type="submit" (click)="delete(reportRepository)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                  <fa-icon icon="times"></fa-icon>
+                  <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  
+    <div *ngIf="reportRepository && reportRepository.length > 0">
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
+      </div>
+  
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems"
+          [page]="page"
+          [pageSize]="itemsPerPage"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        ></ngb-pagination>
+      </div>
+    </div>
+  </div>
+  

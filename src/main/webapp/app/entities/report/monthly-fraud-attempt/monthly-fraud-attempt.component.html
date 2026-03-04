@@ -1,0 +1,52 @@
+<h2 id="page-heading" data-cy="FraudKnowledgeManagementHeading">
+  <span>Monthly Fraud Attempt Report</span>
+
+  <div class="d-flex justify-content-end">
+    <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
+      <!-- <fa-icon [icon]="['fas', 'sync']" [spin]="isLoading"></fa-icon> -->
+      <span jhiTranslate="fraudMgt.fraudKnowledgeManagement.home.refreshListLabel">Refresh list</span>
+    </button>
+  </div>
+</h2>
+
+<div class="filter-container">
+  <input class="filter-input" [(ngModel)]="titleFilter" placeholder="Filter by case title">
+  <input class="filter-input" [(ngModel)]="actualFraudAmountFilter" placeholder="Filter by actual fraud amount">
+  <input class="filter-input" [(ngModel)]="financialLossAmountFilter" placeholder="Filter by financial loss amount">
+  <input class="filter-input" [(ngModel)]="frequencyFilter" placeholder="Filter by frequent incident">
+  <button class="filter-button" (click)="filteredResults()">Search</button>
+  <button class="filter-button" (click)="clearResults()">Clear</button>
+</div>
+
+<table class="fraud-report-table">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Case Title</th>
+        <th>Payment System Component</th>
+        <th>Amount Involved</th>
+        <th>Number of Frauds Attempted but Faild</th>
+        <th>Number of Frauds Happened</th>
+        <th>Subsequent Measures Taken Related to the Fraud/Incident</th>
+        <!-- <th>sum</th> -->
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let report of fraudKnowledgeManagment, let i = index">
+        <td>{{ i+1 }}</td>
+        <td>{{ report.fraudInvestigationReport?.title }}</td>
+        <td>{{report?.bankService}}</td>
+        <td>{{ report?.actionInvolved}}</td>
+        <td>{{ report?.attemptIncident}}</td>
+        <td>{{ report?.actualFraudAmount}}</td>
+        <td>{{ report?.measureTaken}}</td>
+        <!-- <td>
+          <ng-container *ngFor="let i of [1, 2]">
+            {{ report?.reportNumber }}
+          </ng-container>
+        </td>
+        <td>{{ 2 * (report?.reportNumber ?? 0) }}</td>
+        <td>{{ (report?.reportNumber ?? 0) + (report?.reportNumber ?? 0) }}</td> -->
+      </tr>
+    </tbody>
+  </table>

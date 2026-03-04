@@ -1,0 +1,6 @@
+<button (click)="toggleTheme()" aria-label="Toggle dark theme" class="theme-toggle-btn">
+  <mat-icon *ngIf="!isDarkTheme">light_mode</mat-icon>
+  <mat-icon *ngIf="isDarkTheme">dark_mode</mat-icon>
+    <!-- <img class="light_mode_icon" *ngIf="!isDarkTheme" src="/content/images/light_mode_icon.png" alt="Light Mode" />
+  <img class="dark_mode_icon" *ngIf="isDarkTheme" src="/content/images/dark_mode_icon.png" alt="Dark Mode" /> -->
+</button>

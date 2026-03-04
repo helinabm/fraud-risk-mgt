@@ -1,0 +1,158 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="task">
+      <h2 data-cy="taskDetailsHeading"><span jhiTranslate="fraudMgtApp.task.detail.title">Task</span></h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ task.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.task.title">Title</span></dt>
+        <dd>
+          <span>{{ task.title }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.whistleBlowerReport.subject">Subject</span></dt>
+        <dd>
+          <span>{{ task.whistleBlowerReport?.subject }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.task.description">Description</span></dt>
+        <dd>
+          <span>{{ task.description }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.task.dueDate">Due Date</span></dt>
+        <dd>
+          <span>{{ task.dueDate | formatMediumDate }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.task.attachment">Attachment</span></dt>
+        <dd>
+          <div *ngIf="task.attachment">
+            <a (click)="openFile(task.attachment, task.attachmentContentType)" jhiTranslate="entity.action.open">Open</a>
+            {{ task.attachmentContentType }}, {{ byteSize(task.attachment) }}
+          </div>
+        </dd>
+
+        <!-- Source summary -->
+        <dt><span>Source</span></dt>
+        <dd>
+          <span>{{ task.sourceType }}</span>
+        </dd>
+
+        <!-- Police details -->
+        <ng-container *ngIf="task.sourceType === 'PRESIDENT_POLICE'">
+          <dt><span>Police Case Number</span></dt>
+          <dd><span>{{ task.policeCaseNumber }}</span></dd>
+
+          <dt><span>Reporting Officer Name</span></dt>
+          <dd><span>{{ task.reportingOfficerName }}</span></dd>
+
+          <dt><span>Police Station/Department</span></dt>
+          <dd><span>{{ task.policeStationDepartment }}</span></dd>
+
+          <dt><span>Officer Contact Information</span></dt>
+          <dd><span>{{ task.officerContactInformation }}</span></dd>
+
+          <dt><span>Type of Fraud</span></dt>
+          <dd><span>{{ task.policeFraudType }}</span></dd>
+        </ng-container>
+
+        <!-- Branch-to-District details -->
+        <ng-container *ngIf="task.sourceType === 'PRESIDENT_DIRECT_DISTRICT'">
+          <dt><span>Branch Name</span></dt>
+          <dd><span>{{ task.branchName }}</span></dd>
+
+          <dt><span>District Name</span></dt>
+          <dd><span>{{ task.districtName }}</span></dd>
+
+          <dt><span>Submitter Name</span></dt>
+          <dd><span>{{ task.submitterName }}</span></dd>
+
+          <dt><span>Submitter Role/Position</span></dt>
+          <dd><span>{{ task.submitterRolePosition }}</span></dd>
+
+          <dt><span>Transaction ID(s)</span></dt>
+          <dd><span>{{ task.transactionIds }}</span></dd>
+
+          <dt><span>Type of Fraud</span></dt>
+          <dd><span>{{ task.branchFraudType }}</span></dd>
+        </ng-container>
+
+        <!-- Lifecycle summary (from Task fields) -->
+        <hr />
+        <dt><span>History</span></dt>
+        <dd>
+          <table class="table table-sm mb-0" *ngIf="task">
+            <tbody>
+              <tr *ngIf="task.initiatedAt">
+                <th scope="row">Initiated</th>
+                <td>{{ task.initiatedAt | date: 'medium' }}</td>
+              </tr>
+              <tr *ngIf="task.startedAt">
+                <th scope="row">Started</th>
+                <td>{{ task.startedAt | date: 'medium' }}</td>
+              </tr>
+              <tr *ngIf="task.onProgressAt">
+                <th scope="row">On Progress</th>
+                <td>{{ task.onProgressAt | date: 'medium' }}</td>
+              </tr>
+              <tr *ngIf="task.submittedAt">
+                <th scope="row">Submitted</th>
+                <td>{{ task.submittedAt | date: 'medium' }}</td>
+              </tr>
+              <tr *ngIf="task.approvedAt">
+                <th scope="row">Approved</th>
+                <td>{{ task.approvedAt | date: 'medium' }}</td>
+              </tr>
+              <tr *ngIf="task.implementedAt">
+                <th scope="row">Implemented</th>
+                <td>{{ task.implementedAt | date: 'medium' }}</td>
+              </tr>
+              <tr *ngIf="task.closedAt">
+                <th scope="row">Closed</th>
+                <td>{{ task.closedAt | date: 'medium' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </dd>
+
+        <!-- Detailed transition history (from TaskStatusHistory) -->
+        <dd *ngIf="history && history.length">
+          <table class="table table-sm mt-2">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">From</th>
+                <th scope="col">To</th>
+                <th scope="col">By</th>
+                <th scope="col">At</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let h of history; index as i">
+                <td>{{ i + 1 }}</td>
+                <td>{{ h.fromStatus }}</td>
+                <td>{{ h.toStatus }}</td>
+                <td>{{ h.performedBy }}</td>
+                <td>{{ h.performedAt | date: 'medium' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+      </button>
+
+      <button *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']" type="button" [routerLink]="['/task', task.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+      </button>
+    </div>
+  </div>
+</div>

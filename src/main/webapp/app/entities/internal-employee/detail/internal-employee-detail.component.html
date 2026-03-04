@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="internalEmployee">
+      <h2 data-cy="internalEmployeeDetailsHeading">
+        <span jhiTranslate="fraudMgtApp.internalEmployee.detail.title">Internal Employee</span>
+      </h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ internalEmployee.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.name">Name</span></dt>
+        <dd>
+          <span>{{ internalEmployee.name }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.position">Position</span></dt>
+        <dd>
+          <span>{{ internalEmployee.position }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.grade">Grade</span></dt>
+        <dd>
+          <span>{{ internalEmployee.grade }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.experience">Experience</span></dt>
+        <dd>
+          <span>{{ internalEmployee.experience }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.branch">Branch</span></dt>
+        <dd>
+          <span>{{ internalEmployee.branch }}</span>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.jobGrade">Job Grade</span></dt>
+        <dd>
+          <div *ngIf="internalEmployee.jobGrade">
+            <a [routerLink]="['/job-grade', internalEmployee.jobGrade.id, 'view']">{{ internalEmployee.jobGrade.jobGradeName }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="fraudMgtApp.internalEmployee.jobTitle">Job Title</span></dt>
+        <dd>
+          <div *ngIf="internalEmployee.jobTitle">
+            <a [routerLink] = "['/job-title', internalEmployee.jobTitle.id, 'view']">{{ internalEmployee.jobTitle.jobTitleName }}</a>
+          </div>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+      </button>
+
+      <button type="button" [routerLink]="['/internal-employee', internalEmployee.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+      </button>
+    </div>
+  </div>
+</div>

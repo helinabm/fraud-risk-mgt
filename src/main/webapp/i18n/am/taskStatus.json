@@ -1,0 +1,11 @@
+{
+  "fraudMgtApp": {
+    "StatusEnum": {
+      "null": "",
+      "Initiated": "Initiated",
+      "NEW": "NEW",
+      "IN_PROGRESS": "IN_PROGRESS",
+      "COMPLETED": "COMPLETED"
+    }
+  }
+}

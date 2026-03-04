@@ -1,0 +1,16 @@
+{
+  "fraudMgtApp": {
+    "StatusEnum": {
+      "null": "",
+      "NEW": "NEW",
+      "PENDING": "Pending",
+      "INITIATED": "Initiated",
+      "STARTED": "Started",
+      "ON_PROGRESS": "On Progress",
+      "IMPLEMENTED": "Implemented",
+      "COMPLETED": "Completed",
+      "CLOSED": "Closed",
+      "REJECTED": "Rejected"
+    }
+  }
+}

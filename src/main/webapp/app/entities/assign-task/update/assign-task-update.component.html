@@ -1,0 +1,248 @@
+<div class="container">
+  <div *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_MANAGER']">
+    <input type="checkbox" id="myCheckbox" [(ngModel)]="isChecked">
+    <label for="myCheckbox">If you need to create Team first click here</label>
+    <jhi-team-update *ngIf="isChecked" [navigateOnSave]="false" [showCancelButton]="false"
+      (teamSaved)="onTeamSaved($event)"></jhi-team-update>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4" *ngIf="selectedReport">
+      <!-- Formal Case Dossier / Resource Repository -->
+      <div class="card shadow-sm mb-3 case-dossier">
+        <div class="card-header bg-light border-bottom">
+          <div class="small text-muted">Case Dossier</div>
+          <div class="fw-bold">
+            {{ selectedReport.subject || 'Whistleblower Report' }}
+          </div>
+          <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge bg-secondary-subtle text-dark border">
+              Assigner:
+              <strong>{{ account?.login || account?.email || 'N/A' }}</strong>
+            </span>
+            <span class="badge bg-primary" *ngIf="assignTask?.employee">
+              Assignee:
+              <strong>{{ assignTask?.employee?.name || assignTask?.employee?.id }}</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Subject Identity -->
+          <div class="mb-3">
+            <div class="fw-semibold mb-1">Subject Identity</div>
+            <div class="small text-muted">Information about the reporting party.</div>
+            <dl class="row mt-2 mb-0">
+              <dt class="col-5">Full Name</dt>
+              <dd class="col-7">{{ selectedReport.fullName || '—' }}</dd>
+
+              <dt class="col-5">Gender</dt>
+              <dd class="col-7">{{ selectedReport.genderType || '—' }}</dd>
+
+              <dt class="col-5">Email</dt>
+              <dd class="col-7">{{ selectedReport.emailAdress || '—' }}</dd>
+            </dl>
+          </div>
+
+          <!-- Official Statement -->
+          <div class="mb-3">
+            <div class="fw-semibold mb-1">Official Statement</div>
+            <div class="small text-muted">Narrative as submitted by the whistleblower.</div>
+            <div class="border rounded p-2 mt-2 bg-light" style="max-height: 180px; overflow-y: auto;">
+              <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">
+{{ selectedReport.message || 'No message provided.' }}
+              </pre>
+            </div>
+          </div>
+
+          <!-- Supporting Documents -->
+          <div class="mb-2">
+            <div class="fw-semibold mb-1">Supporting Documents</div>
+            <div class="small text-muted mb-2">Files attached to this case.</div>
+
+            <div *ngIf="selectedReport.attachment" class="card document-card mb-2">
+              <div class="card-body d-flex align-items-center">
+                <fa-icon icon="file-alt" class="me-2 text-secondary"></fa-icon>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold">Whistleblower Attachment</div>
+                  <div class="small text-muted">
+                    {{ selectedReport.attachmentContentType || 'Document' }} ·
+                    {{ byteSize(selectedReport.attachment) }}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm ms-2"
+                  (click)="openFile(selectedReport.attachment, selectedReport.attachmentContentType)"
+                >
+                  <fa-icon icon="download" class="me-1"></fa-icon>
+                  View
+                </button>
+              </div>
+            </div>
+
+            <!-- Task-level attachment, if any, as part of the dossier -->
+            <div *ngIf="editForm.get('attachment')!.value" class="card document-card mb-0">
+              <div class="card-body d-flex align-items-center">
+                <fa-icon icon="file" class="me-2 text-secondary"></fa-icon>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold">Assignment Attachment</div>
+                  <div class="small text-muted">
+                    {{ editForm.get('attachmentContentType')!.value || 'Document' }} ·
+                    {{ byteSize(editForm.get('attachment')!.value!) }}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm ms-2"
+                  (click)="openFile(editForm.get('attachment')!.value!, editForm.get('attachmentContentType')!.value!)"
+                >
+                  <fa-icon icon="download" class="me-1"></fa-icon>
+                  View
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Routing context / meta -->
+          <div class="border-top pt-2 mt-3 small text-muted">
+            <div><strong>Current user:</strong> {{ user?.name || account?.login || 'User' }}</div>
+            <div *ngIf="assignTask?.description" class="mt-1">
+              <strong>Assignment note:</strong>
+              <span>{{ assignTask?.description }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- <div>
+    <p>Whistle Blower Property: {{ whistleBlowerProperty }}</p>
+  </div> -->
+    <div class="col-md-8">
+      <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+        <h2 id="jhi-assign-task-heading" data-cy="AssignTaskCreateUpdateHeading"
+          jhiTranslate="fraudMgtApp.assignTask.home.createOrEditLabel">
+          Assign or edit Task
+        </h2>
+
+        <div>
+          <jhi-alert-error></jhi-alert-error>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.task" for="field_task">Task</label>
+              <select class="form-control" id="field_task" data-cy="task" name="task" formControlName="task"
+                [compareWith]="compareTask">
+                <option [ngValue]="null">Select a task</option>
+                <option [ngValue]="taskOption" *ngFor="let taskOption of tasksSharedCollection">{{ taskOption.title }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3" *jhiHasAnyAuthority="['ROLE_VICE_PRESIDENT']">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.director"
+                for="field_director">Director</label>
+              <select class="form-control" id="field_director" data-cy="director" name="director"
+                formControlName="director" [compareWith]="compareDirector">
+                <option [ngValue]="null"></option>
+                <option [ngValue]="directorOption" *ngFor="let directorOption of directorsSharedCollection">
+                  {{ directorOption.directorName }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3" *jhiHasAnyAuthority="['ROLE_DIRECTOR']">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.manager"
+                for="field_manager">Manager</label>
+              <select class="form-control" id="field_manager" data-cy="manager" name="manager" formControlName="manager"
+                [compareWith]="compareManagerial">
+                <option [ngValue]="null"></option>
+                <option [ngValue]="managerialOption" *ngFor="let managerialOption of managerialsSharedCollection">
+                  {{ managerialOption.managerialName }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.taskAssignmentDate"
+                for="field_taskAssignmentDate">Task Assignment Date</label>
+              <div class="d-flex">
+                <input id="field_taskAssignmentDate" data-cy="taskAssignmentDate" type="datetime-local"
+                  class="form-control" name="taskAssignmentDate" formControlName="taskAssignmentDate"
+                  placeholder="YYYY-MM-DD HH:mm" />
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.taskStartDate"
+                for="field_taskStartDate">Task
+                Start Date</label>
+              <div class="d-flex">
+                <input id="field_taskStartDate" data-cy="taskStartDate" type="datetime-local" class="form-control"
+                  name="taskStartDate" formControlName="taskStartDate" placeholder="YYYY-MM-DD HH:mm" />
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.taskEndDate" for="field_taskEndDate">Task
+                End
+                Date</label>
+              <div class="d-flex">
+                <input id="field_taskEndDate" data-cy="taskEndDate" type="datetime-local" class="form-control"
+                  name="taskEndDate" formControlName="taskEndDate" placeholder="YYYY-MM-DD HH:mm" />
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.attachment"
+                for="field_attachment">Attachment</label>
+              <div>
+                <div *ngIf="editForm.get('attachment')!.value" class="form-text text-danger clearfix">
+                  <a class="pull-start"
+                    (click)="openFile(editForm.get('attachment')!.value!, editForm.get('attachmentContentType')!.value!)"
+                    jhiTranslate="entity.action.open">Open</a><br />
+                  <span class="pull-start">{{ editForm.get('attachmentContentType')!.value }}, {{
+                    byteSize(editForm.get('attachment')!.value!) }}</span>
+                  <button type="button"
+                    (click)="editForm.patchValue({ attachment: undefined, attachmentContentType: undefined })"
+                    class="btn btn-secondary btn-xs pull-end">
+                    <fa-icon icon="times"></fa-icon>
+                  </button>
+                </div>
+                <input type="file" id="file_attachment" data-cy="attachment"
+                  (change)="setFileData($event, 'attachment', false)" jhiTranslate="entity.action.addblob" />
+              </div>
+              <input type="hidden" class="form-control" name="attachment" id="field_attachment" data-cy="attachment"
+                formControlName="attachment" />
+              <input type="hidden" class="form-control" name="attachmentContentType" id="field_attachmentContentType"
+                formControlName="attachmentContentType" />
+            </div>
+            <div class="col-md-6 mb-3" *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_MANAGER']">
+              <div class="mb-3">
+                <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.team" for="field_team">Team</label>
+                <select class="form-control" id="field_team" data-cy="team" name="team" formControlName="team"
+                  [compareWith]="compareTeam">
+                  <option [ngValue]="null"></option>
+                  <option [ngValue]="teamOption" *ngFor="let teamOption of teamsSharedCollection">{{ teamOption.teamName
+                    }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" jhiTranslate="fraudMgtApp.assignTask.description"
+              for="field_description">Description</label>
+            <textarea type="text" class="form-control" name="description" id="field_description" data-cy="description"
+              formControlName="description" rows="4"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary"
+            (click)="previousState()">
+            <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+          </button>
+
+          <button type="submit" id="save-entity" data-cy="entityCreateSaveButton"
+            [disabled]="editForm.invalid || isSaving" class="btn btn-primary">
+            <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

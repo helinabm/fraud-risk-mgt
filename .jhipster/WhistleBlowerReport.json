@@ -1,0 +1,101 @@
+{
+  "applications": "*",
+  "changelogDate": "20230825122236",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "whistle_blower_report",
+  "fields": [
+    {
+      "fieldName": "fullName",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "genderType",
+      "fieldType": "Gender",
+      "fieldValues": "MALE,FEMALE,OTHER"
+    },
+    {
+      "fieldName": "emailAdress",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "phone",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "organization",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "message",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "attachment",
+      "fieldType": "byte[]",
+      "fieldTypeBlobContent": "any"
+    },
+    {
+      "fieldName": "position",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "zone",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "description",
+      "fieldType": "String"
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": false,
+  "name": "WhistleBlowerReport",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityField": "divisionName",
+      "otherEntityName": "division",
+      "otherEntityRelationshipName": "whistleBlowerReport",
+      "relationshipName": "division",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "departmentName",
+      "otherEntityName": "department",
+      "otherEntityRelationshipName": "whistleBlowerReport",
+      "relationshipName": "department",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "branchName",
+      "otherEntityName": "branch",
+      "otherEntityRelationshipName": "whistleBlowerReport",
+      "relationshipName": "branch",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "regionName",
+      "otherEntityName": "region",
+      "otherEntityRelationshipName": "whistleBlowerReport",
+      "relationshipName": "region",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "cityName",
+      "otherEntityName": "city",
+      "otherEntityRelationshipName": "whistleBlowerReport",
+      "relationshipName": "city",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "subCityName",
+      "otherEntityName": "subCity",
+      "otherEntityRelationshipName": "whistleBlowerReport",
+      "relationshipName": "subCity",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

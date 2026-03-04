@@ -1,0 +1,42 @@
+<form *ngIf="whistleBlowerForm" [formGroup]="whistleBlowerForm" (ngSubmit)="onSubmit()">
+  <div class="mb-3">
+    <label for="trackingNumber" class="form-label">Tracking Number</label>
+    <input
+      type="text"
+      id="trackingNumber"
+      formControlName="trackingNumber"
+      class="form-control"
+      placeholder="Enter tracking number"
+      required
+    />
+  </div>
+  <div *ngIf="whistleBlowerReport?.additionalInfoRequired" class="alert alert-warning mt-3">
+    <h5>Action Required</h5>
+    <p>{{ whistleBlowerReport?.additionalInfo }}</p>
+    <a [routerLink]="['/whistle-blower-report', whistleBlowerReport?.id, 'edit']" class="btn btn-info mt-2">
+      Update Additional Information
+    </a>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Check Status</button>
+  <p *ngIf="statusMessage" class="text-danger">{{ statusMessage }}</p>
+
+  <table *ngIf="whistleBlowerReport" class="table table-striped mt-4">
+    <thead>
+      <tr>
+        <th scope="col">Full Name</th>
+        <th scope="col">Description</th>
+        <th scope="col">Gender</th>
+        <th scope="col">Report Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ whistleBlowerReport.fullName }}</td>
+        <td>{{ whistleBlowerReport.message }}</td>
+        <td>{{ whistleBlowerReport.genderType }}</td>
+        <td>{{ whistleBlowerReport.reportStatus }}</td>
+      </tr>
+    </tbody>
+  </table>
+</form>

@@ -1,0 +1,55 @@
+{
+  "fraudMgtApp": {
+    "whistleBlowerReport": {
+      "home": {
+        "title": "Whistle Blower Report",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Whistle Blower Report",
+        "createOrEditLabel": "Create or edit a Whistle Blower Report",
+        "notFound": "No Whistle Blower Reports found"
+      },
+      "created": "A new Whistle Blower Report is created with identifier {{ param }}",
+      "updated": "A Whistle Blower Report is updated with identifier {{ param }}",
+      "deleted": "A Whistle Blower Report is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Whistle Blower Report {{ id }}?"
+      },
+      "reject": {
+        "question": "Are you sure you want to reject Whistle Blower Report {{ id }}?"
+      },
+      "detail": {
+        "title": "Whistle Blower Report"
+      },
+      "placeholder": {
+        "name": "Enter your name",
+        "email": "Enter your email address",
+        "phone": "Enter a 10-digit phone number"
+      },
+      "id": "ID",
+      "fullName": "Full Name",
+      "genderType": "Gender Type",
+      "emailAdress": "Email Adress",
+      "phone": "Phone",
+      "organization": "Organization",
+      "subject": "Subject",
+      "message": "Message",
+      "attachment": "Attachment",
+      "known": "Report as Known",
+      "anonymous": "Report as Anonymous",
+      "fraudTooltip": "Fraud: means any deceitful act committed by employees or other parties, including a misrepresentation that knowingly or recklessly misleads, or attempts to mislead, the victim of deceit in order to obtain a financial or other benefit or to unlawfully avoid an obligation of a party committing the fraud or for third parties.  Or A misleading conduct done by someone, with the objective to get an illegal advantage or to harm someone else’s (victim’s) rights is commonly known as Fraud.",
+      "fraudComplienttip": "For Fraud Complient",
+      "position": "Position",
+      "zone": "Zone",
+      "description": "Description",
+      "division": "Division/Region",
+      "department": "Department/District",
+      "branch": "Branch/Unit",
+      "region": "Region",
+      "city": "City",
+      "subCity": "Sub City",
+      "reportFraudOccurrence": "Report Fraud Occurrence",
+      "cbeEmployee": " I am a CBE Employee",
+      "reportType": "Report Type"
+    }
+  }
+}

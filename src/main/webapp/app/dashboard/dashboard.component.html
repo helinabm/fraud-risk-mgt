@@ -1,0 +1,108 @@
+<div class="dashboard-container">
+  <h1 class="text-center mb-4">Fraud Management Dashboard</h1>
+  
+  <!-- Add Audit Log Button -->
+  <div class="d-flex justify-content-end mb-4">
+    <button class="btn btn-info" [routerLink]="['/admin/audits']">
+      <fa-icon icon="history"></fa-icon>
+      View Audit Log
+    </button>
+  </div>
+
+  <!-- Key Metrics -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Total Reports</h5>
+          <p class="card-text display-6">{{ totalFraudReports }}</p>
+          <small class="text-muted">Last updated: {{ lastUpdated | date:'short' }}</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Resolved Reports</h5>
+          <p class="card-text display-6">{{ resolvedReports }}</p>
+          <small class="text-muted">Successfully closed</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Avg. Resolution Time</h5>
+          <p class="card-text display-6">{{ averageResolutionTime }} days</p>
+          <small class="text-muted">Based on resolved reports</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Amount Recovered</h5>
+          <p class="card-text display-6">${{ totalAmountRecovered | number:'1.0-0' }}</p>
+          <small class="text-muted">Total recovered funds</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Fraud Reports Trend</h5>
+          <div style="height: 300px;">
+            <canvas #fraudTrendChart></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Report Types Distribution</h5>
+          <div style="height: 300px;">
+            <canvas #fraudTypesChart></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activities and Alerts -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Recent Activities</h5>
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let activity of recentActivities" class="list-group-item">
+              <fa-icon [icon]="getActivityIcon(activity.type)" class="me-2"></fa-icon>
+              {{ activity.description }}
+              <small class="text-muted float-end">{{ activity.timestamp | date:'short' }}</small>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">High Priority Alerts</h5>
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let alert of highPriorityAlerts" class="list-group-item">
+              <fa-icon [icon]="faExclamationCircle" class="me-2 text-danger"></fa-icon>
+              {{ alert.message }}
+              <small class="text-muted float-end">{{ alert.timestamp | date:'short' }}</small>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  

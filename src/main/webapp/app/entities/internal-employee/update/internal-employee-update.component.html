@@ -1,0 +1,118 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-internal-employee-heading"
+        data-cy="InternalEmployeeCreateUpdateHeading"
+        jhiTranslate="fraudMgtApp.internalEmployee.home.createOrEditLabel"
+      >
+        Create or edit a Internal Employee
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        <!-- <div class="row mb-3" *ngIf="editForm.controls.id.value !== null">
+          <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+          <input type="text" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        </div> -->
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.name" for="field_name">Name</label>
+          <input type="text" class="form-control" name="name" id="field_name" data-cy="name" formControlName="name" />
+          <div *ngIf="editForm.get('name')!.invalid && (editForm.get('name')!.dirty || editForm.get('name')!.touched)">
+            <small class="form-text text-danger" *ngIf="editForm.get('name')?.errors?.required" jhiTranslate="entity.validation.required">
+              This field is required.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.position" for="field_position">Position</label>
+          <input type="text" class="form-control" name="position" id="field_position" data-cy="position" formControlName="position" />
+          <div *ngIf="editForm.get('position')!.invalid && (editForm.get('position')!.dirty || editForm.get('position')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('position')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              This field is required.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.grade" for="field_grade">Grade</label>
+          <input type="text" class="form-control" name="grade" id="field_grade" data-cy="grade" formControlName="grade" />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.jobGrade" for="field_jobGrade">Job Grade</label>
+          <select
+            class="form-control"
+            id="field_director"
+            data-cy="jobGrade"
+            name="jobGrade"
+            formControlName="jobGrade"
+            [compareWith]="compareJobGrade"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="jobGradeOption" *ngFor="let jobGradeOption of jobGradesSharedCollection">
+              {{ jobGradeOption.jobGradeName }}
+            </option>
+          </select>
+        </div>
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.jobTitle" for="field_jobGrade">Job Title</label>
+          <select
+            class="form-control"
+            id="field_director"
+            data-cy="jobTitle"
+            name="jobTitle"
+            formControlName="jobTitle"
+            [compareWith]="compareJobTitle"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="jobTitleOption" *ngFor="let jobTitleOption of jobTitlesSharedCollection">
+              {{ jobTitleOption.jobTitleName }}
+            </option>
+          </select>
+        </div>
+        
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.experience" for="field_experience">Experience</label>
+          <input
+            type="text"
+            class="form-control"
+            name="experience"
+            id="field_experience"
+            data-cy="experience"
+            formControlName="experience"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.internalEmployee.branch" for="field_branch">Branch</label>
+          <input type="text" class="form-control" name="branch" id="field_branch" data-cy="branch" formControlName="branch" />
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

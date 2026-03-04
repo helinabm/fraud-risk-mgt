@@ -1,0 +1,94 @@
+/* Center the form on the page */
+.container {
+  display: flex;
+  flex-direction: column; /* Stack elements vertically */
+  justify-content: center;
+  align-items: center;
+  min-height: 75vh; /* Full viewport height */
+  background-color: #f8f9fa; /* Light background color */
+  padding: 2rem;
+}
+
+/* Style the card */
+.card {
+  width: 100%;
+  max-width: 500px; /* Limit the card width */
+  border-radius: 0.5rem; /* Rounded corners for the card */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Shadow effect */
+}
+
+/* Style the form */
+form {
+  background: white;
+  padding: 2rem;
+  border-radius: 0.5rem;
+}
+
+/* Style the form elements */
+form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #343a40; /* Darker color for better readability */
+}
+
+form input {
+  width: 50%;
+  padding: 0.75rem; /* Increased padding for better touch targets */
+  margin-bottom: 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+}
+
+form button {
+  width: 10%;
+  padding: 0.75rem;
+  background-color: #3e8acc;
+  border: none;
+  color: white;
+  font-size: 1rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: background-color 0.3s; /* Smooth transition for hover effect */
+}
+
+form button:hover {
+  background-color: #3e8acc; /* Darker blue on hover */
+}
+
+/* Style the status message */
+.status-message {
+  margin-top: 1rem;
+  font-size: 1rem;
+  color: #dc3545; /* Red color for error messages */
+}
+
+/* Style the table */
+.table {
+  width: 100%;
+  background: white;
+  padding: 1rem; /* Adjusted padding */
+  border-radius: 0.5rem; /* Rounded corners for the table */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Shadow effect */
+  margin-top: 1rem; /* Added margin for spacing */
+}
+
+.table th,
+.table td {
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.table thead {
+  background-color: #3e8acc; /* Header background color */
+  color: white; /* Header text color */
+}
+
+.table tbody tr:nth-child(even) {
+  background-color: #f2f2f2; /* Light background for even rows */
+}
+
+.table tbody tr:hover {
+  background-color: #e9ecef; /* Highlight row on hover */
+  transition: background-color 0.3s; /* Smooth transition */
+}

@@ -1,0 +1,276 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-task-heading" data-cy="TaskCreateUpdateHeading" jhiTranslate="fraudMgtApp.task.home.createOrEditLabel">
+        Create or edit a Task
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        <!-- <div class="row mb-3" *ngIf="editForm.controls.id.value !== null">
+          <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+          <input type="text" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        </div> -->
+
+        <div class="row mb-3">
+          <label class="form-label" for="field_sourceType">Source</label>
+          <select class="form-control" id="field_sourceType" data-cy="sourceType" name="sourceType" formControlName="sourceType">
+            <option [ngValue]="null">Select a source</option>
+            <option *ngFor="let opt of sourceOptions" [ngValue]="opt.value">{{ opt.label }}</option>
+          </select>
+          <div *ngIf="editForm.get('sourceType')!.invalid && (editForm.get('sourceType')!.dirty || editForm.get('sourceType')!.touched)">
+            <small class="form-text text-danger" *ngIf="editForm.get('sourceType')?.errors?.required" jhiTranslate="entity.validation.required">
+              This field is required.
+            </small>
+          </div>
+        </div>
+
+        <!-- Police specific fields -->
+        <div *ngIf="isPoliceSource()" class="mt-3">
+          <h3 class="h5 mb-3">Police Task Creation</h3>
+          <div class="row mb-3">
+            <label class="form-label" for="field_policeCaseNumber">Police Case Number *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_policeCaseNumber"
+              formControlName="policeCaseNumber"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_reportingOfficerName">Reporting Officer Name *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_reportingOfficerName"
+              formControlName="reportingOfficerName"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_policeStationDepartment">Police Station/Department *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_policeStationDepartment"
+              formControlName="policeStationDepartment"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_officerContactInformation">Officer Contact Information *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_officerContactInformation"
+              formControlName="officerContactInformation"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_policeFraudType">Type of Fraud *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_policeFraudType"
+              formControlName="policeFraudType"
+            />
+          </div>
+        </div>
+
+        <!-- Branch-to-District specific fields -->
+        <div *ngIf="isBranchToDistrictSource()" class="mt-3">
+          <h3 class="h5-mb-3">Branch-to-District Task Creation</h3>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_branchName">Branch Name *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_branchName"
+              formControlName="branchName"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_districtName">District Name *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_districtName"
+              formControlName="districtName"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_submitterName">Submitter Name (Branch/District Employee) *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_submitterName"
+              formControlName="submitterName"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_submitterRolePosition">Submitter Role/Position *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_submitterRolePosition"
+              formControlName="submitterRolePosition"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_transactionIds">Transaction ID(s) (if applicable)</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_transactionIds"
+              formControlName="transactionIds"
+            />
+          </div>
+
+          <div class="row mb-3">
+            <label class="form-label" for="field_branchFraudType">Type of Fraud *</label>
+            <input
+              type="text"
+              class="form-control"
+              id="field_branchFraudType"
+              formControlName="branchFraudType"
+            />
+          </div>
+        </div>
+
+        <div class="row mb-3" *ngIf="isPresidentWhistleblowerSource()">
+          <label for="whistleBlowerReport">Whistleblower Report</label>
+          <!-- <select id="whistleBlowerReport" formControlName="whistleBlowerReport" class="form-control">
+            <option *ngFor="let report of whistleBlowerReports" [value]="report.id">
+              {{ report.trackingNumber }} - {{ report.description }}
+            </option>
+          </select> -->
+          <select class="form-control" id="field_task" data-cy="report" name="report" formControlName="whistleBlowerReport"
+                [compareWith]="compareReport">
+                <option [ngValue]="null">Select a report</option>
+                <option [ngValue]="reportOption" *ngFor="let reportOption of fraudReports">
+                  {{ reportOption.trackingNumber }} - {{ reportOption.description || reportOption.subject || 'No description' }}
+                </option>
+              </select>
+        </div>
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.task.title" for="field_title">Title</label>
+          <input type="text" class="form-control" name="title" id="field_title" data-cy="title" formControlName="title" />
+          <div *ngIf="editForm.get('title')!.invalid && (editForm.get('title')!.dirty || editForm.get('title')!.touched)">
+            <small class="form-text text-danger" *ngIf="editForm.get('title')?.errors?.required" jhiTranslate="entity.validation.required">
+              This field is required.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.task.description" for="field_description">Description</label>
+          <input
+            type="text"
+            class="form-control"
+            name="description"
+            id="field_description"
+            data-cy="description"
+            formControlName="description"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.task.dueDate" for="field_dueDate">Due Date</label>
+          <div class="input-group">
+            <input
+              id="field_dueDate"
+              data-cy="dueDate"
+              type="text"
+              class="form-control"
+              name="dueDate"
+              ngbDatepicker
+              #dueDateDp="ngbDatepicker"
+              formControlName="dueDate"
+            />
+            <button type="button" class="btn btn-secondary" (click)="dueDateDp.toggle()"><fa-icon icon="calendar-alt"></fa-icon></button>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.task.attachment" for="field_attachment">Attachment</label>
+          <div>
+            <div *ngIf="editForm.get('attachment')!.value" class="form-text text-danger clearfix">
+              <a
+                class="pull-start"
+                (click)="openFile(editForm.get('attachment')!.value!, editForm.get('attachmentContentType')!.value!)"
+                jhiTranslate="entity.action.open"
+                >Open</a
+              ><br />
+              <span class="pull-start"
+                >{{ editForm.get('attachmentContentType')!.value }}, {{ byteSize(editForm.get('attachment')!.value!) }}</span
+              >
+              <button
+                type="button"
+                (click)="editForm.patchValue({ attachment: undefined, attachmentContentType: undefined })"
+                class="btn btn-secondary btn-xs pull-end"
+              >
+                <fa-icon icon="times"></fa-icon>
+              </button>
+            </div>
+            <input
+              type="file"
+              id="file_attachment"
+              data-cy="attachment"
+              (change)="setFileData($event, 'attachment', false)"
+              jhiTranslate="entity.action.addblob"
+            />
+          </div>
+          <input
+            type="hidden"
+            class="form-control"
+            name="attachment"
+            id="field_attachment"
+            data-cy="attachment"
+            formControlName="attachment"
+          />
+          <input
+            type="hidden"
+            class="form-control"
+            name="attachmentContentType"
+            id="field_attachmentContentType"
+            formControlName="attachmentContentType"
+          />
+        </div>
+
+        <!-- <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.task.status" for="field_status">Status</label>
+          <select class="form-control" name="status" formControlName="status" id="field_status" data-cy="status">
+            <option [ngValue]="null">{{ 'fraudMgtApp.StatusEnum.null' | translate }}</option>
+            <option *ngFor="let statusEnum of statusEnumValues" [value]="statusEnum">
+              {{ 'fraudMgtApp.StatusEnum.' + statusEnum | translate }}
+            </option>
+          </select>
+        </div> -->
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

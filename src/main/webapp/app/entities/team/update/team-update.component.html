@@ -1,0 +1,127 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-team-heading" data-cy="TeamCreateUpdateHeading"
+        jhiTranslate="fraudMgtApp.team.home.createOrEditLabel">
+        Create or edit a Team
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        <!-- <div class="row mb-3" *ngIf="editForm.controls.id.value !== null">
+          <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+          <input type="text" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        </div> -->
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.teamName" for="field_teamName">Team Name</label>
+          <input type="text" class="form-control" name="teamName" id="field_teamName" data-cy="teamName"
+            formControlName="teamName" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.employee" for="field_employees">Select
+            Employees (Auditors):</label>
+          <div id="field_employees" data-cy="employee" class="form-check" *ngIf="auditorOptions?.length; else noAuditors">
+            <div class="form-check" *ngFor="let opt of auditorOptions">
+              <input class="form-check-input" type="checkbox" [id]="'emp_'+opt.employeeId"
+                     [checked]="selectedEmployeeIds.includes(opt.employeeId)"
+                     (change)="onAuditorCheckboxChange($event, opt.employeeId)" />
+              <label class="form-check-label" [for]="'emp_'+opt.employeeId">{{ opt.fullName }}</label>
+            </div>
+          </div>
+          <ng-template #noAuditors>
+            <div class="text-muted">No auditors available.</div>
+          </ng-template>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.description"
+            for="field_description">Description</label>
+          <input type="text" class="form-control" name="description" id="field_description" data-cy="description"
+            formControlName="description" />
+        </div>
+        <!-- <div *ngFor="let employee of employees">
+            <input type="checkbox" [value]="employee" (change)="onEmployeeChange(getCheckedValue($event), employee)" /> {{ employee.name }}
+          </div> -->
+        <!-- <div class="row mb-3">
+          <label>Employees</label>
+          
+          <select [(ngModel)]="selectedEmployee" multiple (change)="onEmployeeChange(selectedEmployee)">
+            <option value="">Select an Employee</option>
+            <option *ngFor="let employee of employees" [value]="employee">{{employee.name}}</option>
+          </select>
+        </div>
+ -->
+        <!--  <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.employee" for="field_employee">Employee</label>
+          <ng-multiselect-dropdown
+            class="form-control"
+            name="employee"
+            id="field_employee"
+            data-cy="employees"
+            [placeholder]="'Select employees'"
+            [data]="employees"
+            formControlName="employees"
+          >
+          </ng-multiselect-dropdown>
+        </div> -->
+
+        <!-- <input type="checkbox" [value]="employee" (change)="onEmployeeChange($event.target.checked, employee)" /> {{ employee.name }}           -->
+        <!-- <input type="checkbox" [value]="employee" (change)="onEmployeeChange($event.target['checked'] ?? false, employee)" /> {{ employee.name }} -->
+
+        <!-- <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.managerialId" for="field_managerialId">Managerial Id</label>
+          <input
+            type="number"
+            class="form-control"
+            name="managerialId"
+            id="field_managerialId"
+            data-cy="managerialId"
+            formControlName="managerialId"
+          />
+        </div> -->
+
+        <!-- <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.isCreator" for="field_isCreator">Is Creator</label>
+          <input type="checkbox" class="form-check" name="isCreator" id="field_isCreator" data-cy="isCreator" formControlName="isCreator" />
+        </div> -->
+
+        <div class="row mb-3">
+          <label class="form-label" for="field_teamLead">Team Leader/coordinator</label>
+          <select class="form-control" id="field_teamLead" data-cy="teamLead" name="teamLead" formControlName="teamLead"
+            [compareWith]="compareTeamLead">
+            <option [ngValue]="null"></option>
+            <option [ngValue]="teamLeadOption" *ngFor="let teamLeadOption of teamLeadsSharedCollection">
+              {{ teamLeadOption.teamLeadName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- <div class="row mb-3">
+          <label class="form-label" jhiTranslate="fraudMgtApp.team.managers" for="field_managers">Managers</label>
+          <select class="form-control" id="field_managers" data-cy="managers" name="managers" formControlName="managers"
+            [compareWith]="compareManagerial">
+            <option [ngValue]="null"></option>
+            <option [ngValue]="managerialOption" *ngFor="let managerialOption of managerialsSharedCollection">
+              {{ managerialOption.managerialName }}
+            </option>
+          </select>
+        </div> -->
+      </div>
+
+      <div>
+        <button *ngIf="showCancelButton" type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary"
+          (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button *ngIf="!isSaved" type="submit" id="save-entity" data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving" class="btn btn-primary">
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
