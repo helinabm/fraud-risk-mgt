@@ -1,7 +1,11 @@
 package org.audit.app.web.rest;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -9,6 +13,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 import org.audit.app.domain.enumeration.ReportStatus;
+import org.audit.app.domain.ReportVersion;
 import org.audit.app.repository.FraudInvestigationReportRepository;
 import org.audit.app.repository.ReportVersionRepository;
 import org.audit.app.service.FraudInvestigationReportService;
@@ -19,6 +24,8 @@ import org.audit.app.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -100,7 +107,7 @@ public class FraudInvestigationReportResource {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
-    
+
 
     @GetMapping("/fraud-investigation-reports/submitted-reports")
     public ResponseEntity<List<FraudInvestigationReportDTO>> getSubmittedReports() {
@@ -125,7 +132,7 @@ public class FraudInvestigationReportResource {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
-    
+
 
     @GetMapping("/fraud-investigation-reports/approved-reports")
     public ResponseEntity<List<FraudInvestigationReportDTO>> getApprovedReports() {
@@ -172,7 +179,7 @@ public class FraudInvestigationReportResource {
 
     //     return ResponseEntity.ok(approvedReports);
     // }
-    
+
     /**
      * {@code PUT  /fraud-investigation-reports/:id} : Updates an existing fraudInvestigationReport.
      *
@@ -346,5 +353,30 @@ public class FraudInvestigationReportResource {
         public java.util.List<java.util.Map<String, Object>> comments;
 
         public VersionResponse() {}
+    }
+
+    @GetMapping("/fraud-investigation-reports/version/{versionId}/download")
+    public ResponseEntity<Resource> downloadVersionFile(@PathVariable String versionId) throws IOException {
+
+        Optional<ReportVersion> optional = reportVersionRepository.findById(versionId);
+        if (optional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ReportVersion version = optional.get();
+        Path path = Paths.get(version.getFilePath());
+
+        if (!Files.exists(path)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Resource resource = new UrlResource(path.toUri());
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"" + path.getFileName().toString() + "\"")
+            .header(HttpHeaders.CONTENT_TYPE,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+            .body(resource);
     }
 }

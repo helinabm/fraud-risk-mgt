@@ -15,6 +15,10 @@ import { TaskService } from 'app/entities/task/service/task.service';
 import { WhistleBlowerReportRejectDialogComponent } from '../reject/whistle-blower-report-reject-dialog.component';
 import { ReportStatus } from 'app/entities/enumerations/report-status';
 import { ChangeDetectorRef } from '@angular/core';
+import { AccountService } from 'app/core/auth/account.service';
+import { IAssignTask } from 'app/entities/assign-task/assign-task.model';
+import { AssignTaskService } from 'app/entities/assign-task/service/assign-task.service';
+import { ITask } from 'app/entities/task/task.model';
 
 @Component({
   selector: 'jhi-whistle-blower-report',
@@ -25,22 +29,21 @@ export class WhistleBlowerReportComponent implements OnInit {
   whistleBlowerReports?: IWhistleBlowerReport[];
   whistleBlowerReport?: IWhistleBlowerReport;
   isLoading = false;
-  rejectedReports?: IWhistleBlowerReport[] = [];
   predicate = 'id';
   ascending = true;
 
-  // Increase page size to load more rows by default (avoid truncation)
+  // Pagination
   itemsPerPage = 1000;
   totalItems = 0;
   page = 1;
+  
+  // UI State
   selectedReport?: IWhistleBlowerReport;
   @ViewChild('quickView', { static: true }) quickViewTpl?: TemplateRef<any>;
+  showFilters = false;
+  reportType: 'fraud' | 'other' | string = 'all';
 
-  isAssigned = false;
-  searchQuery = '';
-
-  allWhistleBlowerReports: IWhistleBlowerReport[] = [];
-  otherReports: IWhistleBlowerReport[] = [];
+  // Filters
   nameFilter = '';
   genderFilter = '';
   emailFilter = '';
@@ -49,9 +52,14 @@ export class WhistleBlowerReportComponent implements OnInit {
   reportStatusFilter = '';
   descriptionFilter = '';
 
+  // Enums and Constants
   ReportStatus = ReportStatus;
-  reportType: 'fraud' | 'other' | string = 'fraud';  // 'string' allows any string value
-  showFilters = false;
+  private readonly REPORT_NEW_THRESHOLD_HOURS = 24; // Mark reports as new if created within 24 hours
+
+  // Track assignment status for each report
+  reportAssignmentStatus: Map<string, { isAssigned: boolean; hasTask: boolean; assignedTo?: string }> = new Map();
+  // Track viewed reports by user
+  viewedReports: Set<string> = new Set();
 
   private routeSub?: Subscription;
 
@@ -63,37 +71,12 @@ export class WhistleBlowerReportComponent implements OnInit {
     protected modalService: NgbModal,
     private cdr: ChangeDetectorRef,
     private offcanvas: NgbOffcanvas,
-    private taskService: TaskService
+    private assignTaskService: AssignTaskService
   ) { }
 
-  // trackId = (_index: number, item: IWhistleBlowerReport): string => this.whistleBlowerReportService.getWhistleBlowerReportIdentifier(item);
-  // prefer item.id if available, otherwise fallback to index
   trackById = (index: number, item: IWhistleBlowerReport): string | number => {
     return item?.id ?? index;
   };
-
-
-  /*   ngOnInit(): void {
-       this.isLoading = true;
-       this.activatedRoute.queryParams.subscribe(query => {
-        this.reportType = query['reportType']; 
-        if (this.reportType) {
-          this.loadReportsByType(this.reportType); 
-        } else {
-          this.load(); 
-        }
-      });
-  
-      // Retrieve the state with the selected whistleBlowerReport
-      const navigation = this.router.getCurrentNavigation();
-      const state = navigation?.extras?.state as { whistleBlowerReport: IWhistleBlowerReport };
-      // Assign the selected report to the new whistleBlowerReport variable
-      // if (state?.whistleBlowerReport) {
-      //   this.whistleBlowerReport = state.whistleBlowerReport;
-      // }
-      this.whistleBlowerReport = state?.whistleBlowerReport ?? {} as IWhistleBlowerReport;
-  });
-    } */
 
   ngOnInit(): void {
     this.isLoading = true;
@@ -141,6 +124,10 @@ export class WhistleBlowerReportComponent implements OnInit {
   openQuickView(report: IWhistleBlowerReport): void {
     const ref = this.offcanvas.open(this.quickViewTpl, { position: 'end', scroll: true });
     this.selectedReport = report;
+    // Mark report as viewed
+    if (report.id) {
+      this.viewedReports.add(report.id);
+    }
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: { open: report.id },
@@ -160,8 +147,11 @@ export class WhistleBlowerReportComponent implements OnInit {
   }
 
   createTaskFromReport(report: IWhistleBlowerReport | undefined): void {
-    if (!report || !report.id) return;
-    // Set selected report and navigate to the Task create form so VP/President can fill details
+    if (!report?.id) {
+      console.warn('Cannot create task: Report or ID is missing');
+      return;
+    }
+    // Set selected report and navigate to the Task create form
     this.clearQuickView();
     this.whistleBlowerReportService.setSelectedReport(report);
     this.router.navigate(['/task', 'new'], {
@@ -301,20 +291,18 @@ export class WhistleBlowerReportComponent implements OnInit {
     // this.showFilters = false;
   }
 
-cancelSearch(): void {
-  this.nameFilter = '';
-  this.genderFilter = '';
-  this.emailFilter = '';
-  this.phoneFilter = '';
-  this.reportTypeFilter = '';
-  this.reportStatusFilter = '';
-  this.descriptionFilter = '';
+  cancelSearch(): void {
+    this.nameFilter = '';
+    this.genderFilter = '';
+    this.emailFilter = '';
+    this.phoneFilter = '';
+    this.reportTypeFilter = '';
+    this.reportStatusFilter = '';
+    this.descriptionFilter = '';
 
-  this.whistleBlowerReports = [...this.allWhistleBlowerReports];
-  this.page = 1;
-  this.totalItems = this.whistleBlowerReports.length;
-  this.navigateToPage(1);
-}
+    this.page = 1;
+    this.navigateToPage(1);
+  }
 
   protected loadFromBackendWithRouteInformations(): Observable<EntityArrayResponseType> {
     return combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
@@ -352,6 +340,143 @@ cancelSearch(): void {
     this.fillComponentAttributesFromResponseHeader(response.headers);
     const dataFromBody = this.fillComponentAttributesFromResponseBody(response.body);
     this.whistleBlowerReports = dataFromBody;
+    
+    // Check assignment status for each report
+    if (this.whistleBlowerReports && this.whistleBlowerReports.length > 0) {
+      this.whistleBlowerReports.forEach(report => {
+        if (report.id) {
+          this.checkAssignmentStatus(report.id);
+        }
+      });
+    }
+  }
+
+  /**
+   * Check if a report has been assigned or has tasks created
+   * @param reportId The ID of the whistleblower report
+   */
+  private checkAssignmentStatus(reportId: string): void {
+    // Check if assignment exists for this report
+    this.assignTaskService.query({ 'whistleBlowerReportId.equals': reportId }).subscribe({
+      next: (response: { body: IAssignTask[] | null }) => {
+        const assignments = response.body || [];
+        if (assignments.length > 0) {
+          const assignment = assignments[0];
+          this.reportAssignmentStatus.set(reportId, {
+            isAssigned: true,
+            hasTask: !!assignment.task,
+            assignedTo: assignment.director?.directorName || assignment.manager?.managerialName || 'Unknown'
+          });
+        } else {
+          this.reportAssignmentStatus.set(reportId, {
+            isAssigned: false,
+            hasTask: false
+          });
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error checking assignment status for report', reportId, err);
+        this.reportAssignmentStatus.set(reportId, {
+          isAssigned: false,
+          hasTask: false
+        });
+      }
+    });
+  }
+
+  /**
+   * Determine if the assign button should be shown (enabled/disabled)
+   * Also returns reason why disabled
+   */
+  getAssignButtonState(report: IWhistleBlowerReport): { enabled: boolean; reason?: string } {
+    if (!report.id) {
+      return { enabled: false, reason: 'Invalid report ID' };
+    }
+
+    // Check if report is rejected
+    if (report.reportStatus === 'REJECTED' || report.status === 'REJECTED') {
+      return { enabled: false, reason: 'Report has been rejected' };
+    }
+
+    // Check if report is already assigned
+    const assignmentStatus = this.reportAssignmentStatus.get(report.id);
+    if (assignmentStatus?.isAssigned) {
+      return { enabled: false, reason: `Already assigned to ${assignmentStatus.assignedTo}` };
+    }
+
+    return { enabled: true };
+  }
+
+  /**
+   * Determine if the reject button should be shown (enabled/disabled)
+   */
+  getRejectButtonState(report: IWhistleBlowerReport): { enabled: boolean; reason?: string } {
+    if (!report.id) {
+      return { enabled: false, reason: 'Invalid report ID' };
+    }
+
+    // Can't reject if already assigned
+    const assignmentStatus = this.reportAssignmentStatus.get(report.id);
+    if (assignmentStatus?.isAssigned) {
+      return { enabled: false, reason: 'Cannot reject an already assigned report' };
+    }
+
+    // Can't reject if already rejected
+    if (report.reportStatus === 'REJECTED' || report.status === 'REJECTED') {
+      return { enabled: false, reason: 'Report is already rejected' };
+    }
+
+    return { enabled: true };
+  }
+
+  /**
+   * Check if a report is newly created and hasn't been viewed
+   */
+  isNewReport(report: IWhistleBlowerReport): boolean {
+    if (!report.id || !report.date) {
+      return false;
+    }
+
+    // Already viewed
+    if (this.viewedReports.has(report.id)) {
+      return false;
+    }
+
+    // Check if created within threshold
+    const createdDate = new Date(report.date);
+    const now = new Date();
+    const hoursDiff = (now.getTime() - createdDate.getTime()) / (1000 * 60 * 60);
+
+    return hoursDiff <= this.REPORT_NEW_THRESHOLD_HOURS;
+  }
+
+  /**
+   * Get the display text for the status badge
+   */
+  getReportStatusBadge(report: IWhistleBlowerReport): { text: string; cssClass: string } {
+    if (!report.id) {
+      return { text: 'Unknown', cssClass: 'badge-secondary' };
+    }
+
+    const assignmentStatus = this.reportAssignmentStatus.get(report.id);
+
+    if (report.reportStatus === 'REJECTED' || report.status === 'REJECTED') {
+      return { text: 'Rejected', cssClass: 'badge-danger' };
+    }
+
+    if (assignmentStatus?.isAssigned) {
+      if (assignmentStatus.hasTask) {
+        return { text: 'Task Created', cssClass: 'badge-success' };
+      }
+      return { text: `Assigned to ${assignmentStatus.assignedTo}`, cssClass: 'badge-info' };
+    }
+
+    if (report.additionalInfoRequired) {
+      return { text: 'Additional Info Required', cssClass: 'badge-warning' };
+    }
+
+    return { text: 'Pending Assignment', cssClass: 'badge-secondary' };
   }
 
 

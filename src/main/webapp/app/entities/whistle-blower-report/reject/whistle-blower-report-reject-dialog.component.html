@@ -3,8 +3,6 @@
     <h4 class="modal-title" data-cy="whistleBlowerReportRejectDialogHeading" jhiTranslate="entity.reject.title">
       Confirm reject operation
     </h4>
-
-    <!-- Proper Bootstrap 5 close button -->
     <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
   </div>
 
@@ -18,7 +16,6 @@
       Are you sure you want to reject Whistle Blower Report {{ whistleBlowerReport.id }}?
     </p>
 
-    <!-- Inline error message if reject fails -->
     <div *ngIf="errorMsg" class="alert alert-danger mt-2">{{ errorMsg }}</div>
   </div>
 

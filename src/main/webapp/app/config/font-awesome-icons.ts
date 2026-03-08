@@ -63,10 +63,14 @@ import {
   faChevronCircleDown,
   faChevronCircleUp,
   faInfo,
+  faExchangeAlt,
+  faArrowRight,
+  faUserEdit,
   faSpinner,
+  faFile,
+  faDownload,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
-import { faExchangeAlt } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = [
   faArrowLeft,
@@ -137,8 +141,11 @@ export const fontAwesomeIcons = [
   faChevronCircleDown,
   faChevronCircleUp,
   faInfo,
-  faSpinner
-  ,
-  faExchangeAlt
+  faSpinner,
+  faExchangeAlt,
+  faArrowRight,
+  faUserEdit,
+  faFile,
+  faDownload
   // jhipster-needle-add-icon-import
 ];

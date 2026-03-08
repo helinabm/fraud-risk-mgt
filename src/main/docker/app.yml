@@ -9,10 +9,31 @@ services:
       - SPRING_DATA_MONGODB_URI=mongodb://fraudmgt-mongodb:27017
       - SPRING_DATA_MONGODB_DATABASE=fraudMgt
       - JHIPSTER_SLEEP=30 # gives time for other services to boot before the application
-    # If you want to expose these ports outside your dev PC,
-    # remove the "127.0.0.1:" prefixdocker-compose
+    # Application is now accessed through Nginx proxy
     ports:
-      - 127.0.0.1:8080:8080
+      - 8080:8080  # Internal only, proxied through Nginx
+    depends_on:
+      - fraudmgt-mongodb
+    networks:
+      - fraudmgt-network
+
+  fraudmgt-nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: fraudmgt-nginx
+    ports:
+      - 127.0.0.1:80:80
+      - 127.0.0.1:443:443
+    depends_on:
+      - fraudmgt-app
+    networks:
+      - fraudmgt-network
+    # Uncomment and provide paths to your SSL certificates for HTTPS
+    # volumes:
+    #   - ./nginx/certs/server.crt:/etc/nginx/certs/server.crt
+    #   - ./nginx/certs/server.key:/etc/nginx/certs/server.key
+
   fraudmgt-mongodb:
     image: mongo:4.4.15
     # If you want to expose these ports outside your dev PC,
@@ -21,3 +42,9 @@ services:
       - 127.0.0.1:27017:27017
     # volumes:
     #   - ~/volumes/jhipster/fraudMgt/mongodb/:/data/db/
+    networks:
+      - fraudmgt-network
+
+networks:
+  fraudmgt-network:
+    driver: bridge

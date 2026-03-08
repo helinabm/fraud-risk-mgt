@@ -55,19 +55,13 @@
         </li>
         <!-- Top-level Assign Task with badge -->
         <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" *ngIf="account">
-          <a
-            class="nav-link d-flex align-items-center"
-            routerLink="assign-task"
-            (click)="collapseNavbar()"
-            [attr.title]="notificationCount > 0 ? (notificationCount + ' new assigned task' + (notificationCount > 1 ? 's' : '')) : null"
-          >
+          <a class="nav-link d-flex align-items-center" routerLink="assign-task" (click)="collapseNavbar()"
+            [attr.title]="notificationCount > 0 ? (notificationCount + ' new assigned task' + (notificationCount > 1 ? 's' : '')) : null">
             <span class="position-relative d-inline-flex me-1">
               <fa-icon icon="handshake"></fa-icon>
-              <span
-                *ngIf="notificationCount > 0"
+              <span *ngIf="notificationCount > 0"
                 class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                aria-label="New assigned tasks"
-              >
+                aria-label="New assigned tasks">
                 {{ notificationCount }}
                 <span class="visually-hidden">unseen assigned tasks</span>
               </span>
@@ -77,15 +71,15 @@
         </li>
 
         <!-- jhipster-needle-add-element-to-menu - JHipster will add new menu items here -->
-            <li  class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" *ngIf="account">
-              <a class="nav-link" routerLink="task" (click)="collapseNavbar()">
-                <span>
-                <fa-icon [icon]="['fas', 'pen-alt']" [fixedWidth]="true"></fa-icon>
-                <span jhiTranslate="global.menu.entities.task">Task</span>
-                </span>
-              </a>
-            </li>
-<!--         <li *ngSwitchCase="true" ngbDropdown class="nav-item dropdown pointer" display="dynamic"
+        <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" *ngIf="account">
+          <a class="nav-link" routerLink="task" (click)="collapseNavbar()">
+            <span>
+              <fa-icon [icon]="['fas', 'pen-alt']" [fixedWidth]="true"></fa-icon>
+              <span jhiTranslate="global.menu.entities.task">Task</span>
+            </span>
+          </a>
+        </li>
+        <!--         <li *ngSwitchCase="true" ngbDropdown class="nav-item dropdown pointer" display="dynamic"
           routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="entity-menu"
             data-cy="entity">
@@ -166,8 +160,7 @@
         <!-- jhipster-needle-add-entity-to-menu - JHipster will add entities to the menu here -->
         <li *ngSwitchCase="true" ngbDropdown class="nav-item dropdown pointer" display="dynamic"
           routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-          <a
-            class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="entity-menu"
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="entity-menu"
             data-cy="entity">
             <span>
               <fa-icon icon="th-list"></fa-icon>
@@ -400,25 +393,16 @@
           </ul>
         </li>
 
-        <!--  <li ngbDropdown class="nav-item dropdown pointer" display="dynamic" *ngIf="languages && languages.length > 1">
+        <li ngbDropdown class="nav-item dropdown pointer" display="dynamic" *ngIf="languages && languages.length > 1">
           <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="languagesnavBarDropdown">
             <span> 
               <fa-icon icon="flag"></fa-icon> 
-              <span class="me-2" style="font-size: 1.4em;" jhiTranslate="global.menu.language">
-                {{ language | findLanguageFromKey:'flag' | uppercase | slice:-2 | prependFlag }}
+              <span class="me-2" jhiTranslate="global.menu.language">
+                Language
               </span> 
             </span>
           </a>
           <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="languagesnavBarDropdown">
-            <li *ngFor="let language of languages"> <a class="dropdown-item" [jhiActiveMenu]="language"
-            <fa-icon [icon]="['fas', 'globe']" size="lg"></fa-icon>
-            <span class="ms-2">
-              <span class="fw-bold me-1">
-                {{ currentLanguage | findLanguageFromKey:'short' }}
-              </span>
-            </span>
-          </a>
-          <ul class="dropdown-menu" ngbDropdownMenu>
             <li *ngFor="let language of languages">
               <a
                 class="dropdown-item d-flex align-items-center gap-2"
@@ -429,26 +413,19 @@
                 <span class="fw-bold" style="width: 32px; text-align: center;">
                   {{ language | findLanguageFromKey:'short' }}
                 </span>
+                <span>{{ language | findLanguageFromKey:'name' }}</span>
               </a>
             </li>
           </ul>
         </li>
 
-        <!-- Account menu -->
-        <li
-          ngbDropdown
-          class="nav-item dropdown pointer"
-          display="dynamic"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >
-          <a
-            class="nav-link dropdown-toggle"
-            ngbDropdownToggle
-            href="javascript:void(0);"
-            id="account-menu"
-            data-cy="accountMenu"
-          >
+      <!-- Account menu -->
+        
+        
+        <li ngbDropdown class="nav-item dropdown pointer" display="dynamic" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="account-menu"
+            data-cy="accountMenu">
             <span *ngIf="!account?.imageUrl">
               <fa-icon icon="user"></fa-icon>
               <span jhiTranslate="global.menu.account.main">Account</span>
@@ -460,25 +437,15 @@
           <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="account-menu">
             <!-- Authenticated account options -->
             <li *ngIf="account">
-              <a
-                class="dropdown-item"
-                routerLink="account/settings"
-                routerLinkActive="active"
-                (click)="collapseNavbar()"
-                data-cy="settings"
-              >
+              <a class="dropdown-item" routerLink="account/settings" routerLinkActive="active"
+                (click)="collapseNavbar()" data-cy="settings">
                 <fa-icon icon="wrench" [fixedWidth]="true"></fa-icon>
                 <span jhiTranslate="global.menu.account.settings">Settings</span>
               </a>
             </li>
             <li *ngIf="account">
-              <a
-                class="dropdown-item"
-                routerLink="account/password"
-                routerLinkActive="active"
-                (click)="collapseNavbar()"
-                data-cy="passwordItem"
-              >
+              <a class="dropdown-item" routerLink="account/password" routerLinkActive="active"
+                (click)="collapseNavbar()" data-cy="passwordItem">
                 <fa-icon icon="lock" [fixedWidth]="true"></fa-icon>
                 <span jhiTranslate="global.menu.account.password">Password</span>
               </a>

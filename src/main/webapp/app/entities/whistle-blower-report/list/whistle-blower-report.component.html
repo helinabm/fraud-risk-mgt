@@ -7,8 +7,6 @@
     <jhi-assign-task-update [reports]="whistleBlowerReports"></jhi-assign-task-update>
   </div>
   <h2 id="page-heading" data-cy="WhistleBlowerReportHeading">
-    <!-- <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.title">Whistle Blower Reports</span> -->
-
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading"
         *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']">
@@ -41,7 +39,6 @@
 
     <h2>Whistle Blower Reports - {{ reportType === 'all' ? 'All Reports' : (reportType | titlecase) }}</h2>
   </h2>
-  <!-- <input type="text" placeholder="Filter by Region" [(ngModel)]="searchQuery" #filterInput> -->
 
   <ng-container>
     <button class="filter-button" (click)="showFilters = !showFilters" [attr.aria-expanded]="showFilters">
@@ -212,7 +209,11 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let whistleBlowerReport of whistleBlowerReports; trackBy: trackById">
+          <tr 
+            *ngFor="let whistleBlowerReport of whistleBlowerReports; trackBy: trackById"
+            [ngClass]="{ 'fw-bold': isNewReport(whistleBlowerReport), 'table-active': isNewReport(whistleBlowerReport) }"
+            [title]="isNewReport(whistleBlowerReport) ? 'New report - Not yet viewed' : ''"
+          >
             <td>{{ whistleBlowerReport.fullName }}</td>
             <td>{{ whistleBlowerReport.reportType }}</td>
             <td jhiTranslate="{{ 'fraudMgtApp.Gender.' + whistleBlowerReport.genderType }}">{{
@@ -220,7 +221,8 @@
             <td>{{ whistleBlowerReport.emailAdress }}</td>
             <td>{{ whistleBlowerReport.phone }}</td>
             <td>{{ whistleBlowerReport.organization }}</td>
-            <td>
+            <td [attr.data.toogle]="'tooltip'" [attr.data-placement]="'top'"
+            [attr.title]="whistleBlowerReport.message">
               <span [innerHTML]="(whistleBlowerReport.message) | slice: 0:50"></span>
             </td>
             <td>
@@ -283,6 +285,15 @@
                 </td> -->
             <td>
               <div *ngIf="whistleBlowerReport.reportStatus">{{ whistleBlowerReport.reportStatus }}</div>
+              <span 
+                [ngClass]="
+                  'badge ' + 
+                  (getReportStatusBadge(whistleBlowerReport).cssClass)
+                "
+                [title]="'Status: ' + getReportStatusBadge(whistleBlowerReport).text"
+              >
+                {{ getReportStatusBadge(whistleBlowerReport).text }}
+              </span>
             </td>
             <!-- <td>
                 <ng-container *ngIf="isAssigned; else notAssigned">
@@ -329,17 +340,35 @@
                   </li>
 
                   <!-- Assign -->
-                  <li *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']">
-                    <button class="dropdown-item" (click)="onAssignButtonClick(whistleBlowerReport)">
+                  <li 
+                    *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']"
+                  >
+                    <button 
+                      class="dropdown-item" 
+                      (click)="onAssignButtonClick(whistleBlowerReport)"
+                      [disabled]="!getAssignButtonState(whistleBlowerReport).enabled"
+                      [title]="getAssignButtonState(whistleBlowerReport).reason || 'Assign this report to a director or manager'"
+                    >
                       <fa-icon icon="tasks" class="me-2"></fa-icon>
                       <span jhiTranslate="entity.action.assign">Assign</span>
+                      <span *ngIf="!getAssignButtonState(whistleBlowerReport).enabled" class="ms-2 badge bg-warning text-dark">
+                        {{ getAssignButtonState(whistleBlowerReport).reason }}
+                      </span>
                     </button>
                   </li>
 
                   <li>
-                    <button class="dropdown-item" (click)="rejectWhistleBlower(whistleBlowerReport)">
+                    <button 
+                      class="dropdown-item" 
+                      (click)="rejectWhistleBlower(whistleBlowerReport)"
+                      [disabled]="!getRejectButtonState(whistleBlowerReport).enabled"
+                      [title]="getRejectButtonState(whistleBlowerReport).reason || 'Reject this report'"
+                    >
                       <fa-icon icon="times" class="me-2"></fa-icon>
                       <span>Reject</span>
+                      <span *ngIf="!getRejectButtonState(whistleBlowerReport).enabled" class="ms-2 badge bg-warning text-dark">
+                        {{ getRejectButtonState(whistleBlowerReport).reason }}
+                      </span>
                     </button>
                   </li>
 

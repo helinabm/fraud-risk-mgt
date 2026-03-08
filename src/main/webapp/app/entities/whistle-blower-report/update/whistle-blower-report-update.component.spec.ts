@@ -36,8 +36,10 @@ describe('WhistleBlowerReport Management Update Component', () => {
   let regionService: RegionService;
   let cityService: CityService;
   let subCityService: SubCityService;
+  let dataSubject: Subject<any>;
 
   beforeEach(() => {
+    dataSubject = new Subject<any>();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, RouterTestingModule.withRoutes([])],
       declarations: [WhistleBlowerReportUpdateComponent],
@@ -47,6 +49,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
           provide: ActivatedRoute,
           useValue: {
             params: from([{}]),
+            data: dataSubject.asObservable(),
           },
         },
       ],
@@ -80,7 +83,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const expectedCollection: IDivision[] = [...additionalDivisions, ...divisionCollection];
       jest.spyOn(divisionService, 'addDivisionToCollectionIfMissing').mockReturnValue(expectedCollection);
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(divisionService.query).toHaveBeenCalled();
@@ -102,7 +105,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const expectedCollection: IDepartment[] = [...additionalDepartments, ...departmentCollection];
       jest.spyOn(departmentService, 'addDepartmentToCollectionIfMissing').mockReturnValue(expectedCollection);
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(departmentService.query).toHaveBeenCalled();
@@ -124,7 +127,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const expectedCollection: IBranch[] = [...additionalBranches, ...branchCollection];
       jest.spyOn(branchService, 'addBranchToCollectionIfMissing').mockReturnValue(expectedCollection);
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(branchService.query).toHaveBeenCalled();
@@ -146,7 +149,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const expectedCollection: IRegion[] = [...additionalRegions, ...regionCollection];
       jest.spyOn(regionService, 'addRegionToCollectionIfMissing').mockReturnValue(expectedCollection);
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(regionService.query).toHaveBeenCalled();
@@ -168,7 +171,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const expectedCollection: ICity[] = [...additionalCities, ...cityCollection];
       jest.spyOn(cityService, 'addCityToCollectionIfMissing').mockReturnValue(expectedCollection);
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(cityService.query).toHaveBeenCalled();
@@ -190,7 +193,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const expectedCollection: ISubCity[] = [...additionalSubCities, ...subCityCollection];
       jest.spyOn(subCityService, 'addSubCityToCollectionIfMissing').mockReturnValue(expectedCollection);
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(subCityService.query).toHaveBeenCalled();
@@ -216,7 +219,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const subCity: ISubCity = { id: '44d05697-5065-4fb3-8a1d-6a1a42adb293' };
       whistleBlowerReport.subCity = subCity;
 
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       expect(comp.divisionsSharedCollection).toContain(division);
@@ -233,11 +236,11 @@ describe('WhistleBlowerReport Management Update Component', () => {
     it('Should call update service on save for existing entity', () => {
       // GIVEN
       const saveSubject = new Subject<HttpResponse<IWhistleBlowerReport>>();
-      const whistleBlowerReport = { id: 'ABC' };
+      const whistleBlowerReport: IWhistleBlowerReport = { id: 'ABC' };
       jest.spyOn(whistleBlowerReportFormService, 'getWhistleBlowerReport').mockReturnValue(whistleBlowerReport);
       jest.spyOn(whistleBlowerReportService, 'update').mockReturnValue(saveSubject);
       jest.spyOn(comp, 'previousState');
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       // WHEN
@@ -256,11 +259,11 @@ describe('WhistleBlowerReport Management Update Component', () => {
     it('Should call create service on save for new entity', () => {
       // GIVEN
       const saveSubject = new Subject<HttpResponse<IWhistleBlowerReport>>();
-      const whistleBlowerReport = { id: 'ABC' };
-      jest.spyOn(whistleBlowerReportFormService, 'getWhistleBlowerReport').mockReturnValue({ id: null });
+      const whistleBlowerReport: IWhistleBlowerReport = { id: 'ABC' };
+      jest.spyOn(whistleBlowerReportFormService, 'getWhistleBlowerReport').mockReturnValue({ id: null } as IWhistleBlowerReport);
       jest.spyOn(whistleBlowerReportService, 'create').mockReturnValue(saveSubject);
       jest.spyOn(comp, 'previousState');
-      activatedRoute.data = of({ whistleBlowerReport: null });
+      dataSubject.next({ whistleBlowerReport: null });
       comp.ngOnInit();
 
       // WHEN
@@ -282,7 +285,7 @@ describe('WhistleBlowerReport Management Update Component', () => {
       const whistleBlowerReport = { id: 'ABC' };
       jest.spyOn(whistleBlowerReportService, 'update').mockReturnValue(saveSubject);
       jest.spyOn(comp, 'previousState');
-      activatedRoute.data = of({ whistleBlowerReport });
+      dataSubject.next({ whistleBlowerReport });
       comp.ngOnInit();
 
       // WHEN

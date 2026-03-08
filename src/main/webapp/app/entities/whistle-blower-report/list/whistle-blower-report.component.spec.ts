@@ -6,6 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { WhistleBlowerReportService } from '../service/whistle-blower-report.service';
+import { IWhistleBlowerReport } from '../whistle-blower-report.model';
 
 import { WhistleBlowerReportComponent } from './whistle-blower-report.component';
 import SpyInstance = jest.SpyInstance;
@@ -70,13 +71,12 @@ describe('WhistleBlowerReport Management Component', () => {
     expect(comp.whistleBlowerReports?.[0]).toEqual(expect.objectContaining({ id: 'ABC' }));
   });
 
-  describe('trackId', () => {
-    it('Should forward to whistleBlowerReportService', () => {
-      const entity = { id: 'ABC' };
-      jest.spyOn(service, 'getWhistleBlowerReportIdentifier');
-      const id = comp.trackId(0, entity);
-      expect(service.getWhistleBlowerReportIdentifier).toHaveBeenCalledWith(entity);
-      expect(id).toBe(entity.id);
+  describe('trackById', () => {
+    it('Should return id for item or index if no id', () => {
+      const entity: IWhistleBlowerReport = { id: 'ABC' };
+      const emptyEntity: IWhistleBlowerReport = { id: undefined };
+      expect(comp.trackById(0, entity)).toBe('ABC');
+      expect(comp.trackById(1, emptyEntity)).toBe(1);
     });
   });
 

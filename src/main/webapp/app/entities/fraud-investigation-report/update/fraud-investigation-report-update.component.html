@@ -8,93 +8,121 @@
           Create or edit a Fraud Investigation Report
         </h2>
 
-        <div>
-          <jhi-alert-error></jhi-alert-error>
+          <div>
+            <jhi-alert-error></jhi-alert-error>
 
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.task"
-                for="field_task">Task</label>
-              <select class="form-control" id="field_task" data-cy="task" name="task" formControlName="task"
-                [compareWith]="compareTask">
-                <option [ngValue]="null">Select a task</option>
-                <option [ngValue]="taskOption" *ngFor="let taskOption of tasksSharedCollection">
-                  {{ taskOption.title }}
-                </option>
-              </select>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.title"
-                for="field_title">Title</label>
-              <input type="text" class="form-control" name="title" id="field_title" data-cy="title"
-                formControlName="title" />
-              <div
-                *ngIf="editForm.get('title')!.invalid && (editForm.get('title')!.dirty || editForm.get('title')!.touched)">
-                <small class="form-text text-danger" *ngIf="editForm.get('title')?.errors?.required"
-                  jhiTranslate="entity.validation.required">
-                  This field is required.
-                </small>
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.task"
+                  for="field_task">Task</label>
+                <select class="form-control" id="field_task" data-cy="task" name="task" formControlName="task"
+                  [compareWith]="compareTask">
+                  <option [ngValue]="null">Select a task</option>
+                  <option [ngValue]="taskOption" *ngFor="let taskOption of tasksSharedCollection">
+                    {{ taskOption.title }}
+                  </option>
+                </select>
               </div>
-            </div>
-          </div>
 
-
-
-<!-- ************************************************************************ -->
-          <div class="d-flex flex-column flex-md-row gap-3">
-            <!-- Sidebar Navigation -->
-            <div class="bg-light p-3 rounded shadow-sm"
-              style="min-width: 220px; max-width: 250px; position: sticky; top: 20px; height: fit-content">
-              <nav class="nav flex-column">
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'executiveSummary' }"
-                  (click)="toggleField('executiveSummary')">Executive Summary</a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'introduction' }"
-                  (click)="toggleField('introduction')">Introduction</a>
-
-                <!-- <a class="nav-link" (click)="toggleField('introduction')">Introduction</a> -->
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'objective' }"
-                  (click)="toggleField('objective')">Objective</a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'scope' }"
-                  (click)="toggleField('scope')">Scope</a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'limitation' }"
-                  (click)="toggleField('limitation')">Limitation</a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'methodology' }"
-                  (click)="toggleField('methodology')">Methodology</a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'findingAndAnalysis' }"
-                  (click)="toggleField('findingAndAnalysis')">Finding And Analysis
-                </a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'conclusion' }"
-                  (click)="toggleField('conclusion')">Conclusion</a>
-                <a class="nav-link" [ngClass]="{ active: activeSection === 'recommendation' }"
-                  (click)="toggleField('recommendation')">Recommendation</a>
-              </nav>
-            </div>
-
-            <!-- Main Content Area -->
-            <div class="flex-grow-1 ps-md-4">
-              <!-- Executive Summary Section -->
-              <div *ngIf="isSectionVisible('executiveSummary')" class="mb-4">
-                <label for="field_executiveSummary" class="form-label fw-bold">Executive Summary</label>
-                <quill-editor rows="6" class="form-control" id="field_executiveSummary" name="executiveSummary"
-                  data-cy="executiveSummary" formControlName="executiveSummary"
-                  style="resize: vertical; max-height: 300px; overflow-y: auto"
-                  placeholder="Write the executive summary here..."></quill-editor>
-                <div class="d-flex align-items-center gap-2 mt-2">
-                  <input #execFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
-                  <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); execFile.click()"
-                          [attr.aria-label]="'Add attachment for Executive Summary'">
-                    <fa-icon icon="plus"></fa-icon> Add Attachment
-                  </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+              <div class="col-md-6">
+                <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.title"
+                  for="field_title">Title</label>
+                <input type="text" class="form-control" name="title" id="field_title" data-cy="title"
+                  formControlName="title" />
+                <div
+                  *ngIf="editForm.get('title')!.invalid && (editForm.get('title')!.dirty || editForm.get('title')!.touched)">
+                  <small class="form-text text-danger" *ngIf="editForm.get('title')?.errors?.required"
+                    jhiTranslate="entity.validation.required">
+                    This field is required.
+                  </small>
                 </div>
               </div>
-              <!-- Introduction Section -->
-              <div *ngIf="isSectionVisible('introduction')" class="mb-4">
+            </div>
+
+            <div class="d-flex flex-column flex-md-row gap-3">
+              <!-- Sidebar Navigation -->
+              <div class="bg-light p-3 rounded shadow-sm"
+                style="min-width: 220px; max-width: 250px; position: sticky; top: 20px; height: fit-content">
+                <nav class="nav flex-column">
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'executiveSummary' }"
+                    (click)="toggleField('executiveSummary')">Executive Summary</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'introduction' }"
+                    (click)="toggleField('introduction')">Introduction</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'objective' }"
+                    (click)="toggleField('objective')">Objective</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'scope' }"
+                    (click)="toggleField('scope')">Scope</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'limitation' }"
+                    (click)="toggleField('limitation')">Limitation</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'methodology' }"
+                    (click)="toggleField('methodology')">Methodology</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'findingAndAnalysis' }"
+                    (click)="toggleField('findingAndAnalysis')">Finding And Analysis
+                  </a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'conclusion' }"
+                    (click)="toggleField('conclusion')">Conclusion</a>
+                  <a class="nav-link" [ngClass]="{ active: activeSection === 'recommendation' }"
+                    (click)="toggleField('recommendation')">Recommendation</a>
+                </nav>
+              </div>
+
+              <div class="flex-grow-1 ps-md-4">
+                <!-- Executive Summary Section -->
+                <div *ngIf="isSectionVisible('executiveSummary')" class="mb-4">
+                  <label for="field_executiveSummary" class="form-label fw-bold">Executive Summary</label>
+                  <quill-editor rows="6" class="form-control" id="field_executiveSummary" name="executiveSummary"
+                    data-cy="executiveSummary" formControlName="executiveSummary"
+                    style="resize: vertical; max-height: 300px; overflow-y: auto"
+                    placeholder="Write the executive summary here...">
+                    </quill-editor>
+                    <div class="d-flex align-items-center gap-2 mt-2">
+  <input
+    #execFile
+    type="file"
+    class="d-none"
+    accept=".pdf,.png,.jpg,.jpeg"
+    (change)="setFileData($event, 'executiveSummaryAnnex', false)"
+  />
+
+  <button
+    type="button"
+    class="btn btn-outline-primary btn-sm"
+    (click)="execFile.click()"
+  >
+    <fa-icon icon="plus"></fa-icon> Add Attachment
+  </button>
+
+  <div *ngIf="editForm.get('executiveSummaryAnnex')?.value" class="form-text text-muted ms-2">
+
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary me-2"
+      (click)="openExecutiveSummaryAnnex()"
+    >
+      <fa-icon icon="folder-open"></fa-icon> Open
+    </button>
+
+    <span>
+      {{ editForm.get('executiveSummaryAnnexContentType')!.value }},
+{{ getExecutiveSummaryAnnexSize() }}    </span>
+
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger ms-2"
+      (click)="editForm.patchValue({
+        executiveSummaryAnnex: null,
+        executiveSummaryAnnexContentType: null
+      })"
+    >
+      <fa-icon icon="times"></fa-icon> Remove
+    </button>
+
+  </div>
+</div>
+                </div>
+              
+              
+                <div *ngIf="isSectionVisible('introduction')" class="mb-4">
                 <label for="field_introduction" class="form-label fw-bold">Introduction</label>
                 <quill-editor rows="6" class="form-control" id="field_introduction" name="introduction"
                   data-cy="introduction" formControlName="introduction"
@@ -102,15 +130,34 @@
                   placeholder="Write the introduction here..."></quill-editor>
                 <div class="d-flex align-items-center gap-2 mt-2">
                   <input #introFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
+                         (change)="setFileData($event, 'introductionAnnex', false)" />
                   <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); introFile.click()"
+                          (click)="introFile.click()"
                           [attr.aria-label]="'Add attachment for Introduction'">
                     <fa-icon icon="plus"></fa-icon> Add Attachment
                   </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+                  <div *ngIf="editForm.get('introductionAnnex')?.value" class="form-text text-muted ms-2">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary me-2"
+                      (click)="openIntroductionAnnex()"
+                    >
+                      <fa-icon icon="folder-open"></fa-icon> Open
+                    </button>
+                    <span>
+                      {{ editForm.get('introductionAnnexContentType')?.value }},
+{{ getIntroductionAnnexSize() }}                    </span>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger ms-2"
+                      (click)="editForm.patchValue({
+                        introductionAnnex: null,
+                        introductionAnnexContentType: null
+                      })"
+                    >
+                      <fa-icon icon="times"></fa-icon> Remove
+                    </button>
+                  </div>
                 </div>
 
                 <div *ngIf="
@@ -142,6 +189,7 @@
                 </div>
               </div>
 
+
               <div *ngIf="isSectionVisible('objective')" class="mb-4">
                 <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.objective"
                   for="field_objective">Objective</label>
@@ -150,15 +198,24 @@
                 </quill-editor>
                 <div class="d-flex align-items-center gap-2 mt-2">
                   <input #objFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
+                         (change)="setFileData($event, 'objectiveAnnex', false)" />
                   <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); objFile.click()"
+                          (click)="objFile.click()"
                           [attr.aria-label]="'Add attachment for Objective'">
                     <fa-icon icon="plus"></fa-icon> Add Attachment
                   </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+                  <div *ngIf="editForm.get('objectiveAnnex')!.value" class="form-text text-muted ms-2">
+                    <a (click)="openFile(editForm.get('objectiveAnnex')!.value!, editForm.get('objectiveAnnexContentType')!.value!)"
+                       class="btn btn-sm btn-outline-secondary me-2">
+                      <fa-icon icon="folder-open"></fa-icon> Open
+                    </a>
+                    <span>{{ editForm.get('objectiveAnnexContentType')!.value }}, {{ byteSize(editForm.get('objectiveAnnex')!.value!) }}</span>
+                    <button type="button"
+                            (click)="editForm.patchValue({ objectiveAnnex: null, objectiveAnnexContentType: null })"
+                            class="btn btn-sm btn-outline-danger ms-2">
+                      <fa-icon icon="times"></fa-icon> Remove
+                    </button>
+                  </div>
                 </div>
                 <div
                   *ngIf="editForm.get('objective')!.invalid && (editForm.get('objective')!.dirty || editForm.get('objective')!.touched)">
@@ -176,7 +233,7 @@
                     Comment</button>
                 </div>
 
-                <div *ngIf="comments.length > 0">
+                <div *ngIf="objectiveComments.length > 0">
                   <h5>Objective Comments</h5>
                   <ul>
                     <li *ngFor="let comment of objectiveComments">{{ comment }}</li>
@@ -191,15 +248,24 @@
                   formControlName="scope" style="resize: vertical; max-height: 300px; overflow-y: auto"></quill-editor>
                 <div class="d-flex align-items-center gap-2 mt-2">
                   <input #scopeFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
+                         (change)="setFileData($event, 'scopeAnnex', false)" />
                   <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); scopeFile.click()"
+                          (click)="scopeFile.click()"
                           [attr.aria-label]="'Add attachment for Scope'">
                     <fa-icon icon="plus"></fa-icon> Add Attachment
                   </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+                  <div *ngIf="editForm.get('scopeAnnex')!.value" class="form-text text-muted ms-2">
+                    <a (click)="openFile(editForm.get('scopeAnnex')!.value!, editForm.get('scopeAnnexContentType')!.value!)"
+                       class="btn btn-sm btn-outline-secondary me-2">
+                      <fa-icon icon="folder-open"></fa-icon> Open
+                    </a>
+                    <span>{{ editForm.get('scopeAnnexContentType')!.value }}, {{ byteSize(editForm.get('scopeAnnex')!.value!) }}</span>
+                    <button type="button"
+                            (click)="editForm.patchValue({ scopeAnnex: null, scopeAnnexContentType: null })"
+                            class="btn btn-sm btn-outline-danger ms-2">
+                      <fa-icon icon="times"></fa-icon> Remove
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -210,15 +276,24 @@
                   formControlName="limitation" style="resize: vertical; max-height: 300px; overflow-y: auto"></quill-editor>
                 <div class="d-flex align-items-center gap-2 mt-2">
                   <input #limFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
+                         (change)="setFileData($event, 'limitationAnnex', false)" />
                   <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); limFile.click()"
+                          (click)="limFile.click()"
                           [attr.aria-label]="'Add attachment for Limitation'">
                     <fa-icon icon="plus"></fa-icon> Add Attachment
                   </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+                  <div *ngIf="editForm.get('limitationAnnex')!.value" class="form-text text-muted ms-2">
+                    <a (click)="openFile(editForm.get('limitationAnnex')!.value!, editForm.get('limitationAnnexContentType')!.value!)"
+                       class="btn btn-sm btn-outline-secondary me-2">
+                      <fa-icon icon="folder-open"></fa-icon> Open
+                    </a>
+                    <span>{{ editForm.get('limitationAnnexContentType')!.value }}, {{ byteSize(editForm.get('limitationAnnex')!.value!) }}</span>
+                    <button type="button"
+                            (click)="editForm.patchValue({ limitationAnnex: null, limitationAnnexContentType: null })"
+                            class="btn btn-sm btn-outline-danger ms-2">
+                      <fa-icon icon="times"></fa-icon> Remove
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -238,8 +313,28 @@
                   (click)="$event.stopPropagation()"
                   placeholder="Summarize your key findings and analysis here..."
                 ></quill-editor>
+                  <div class="d-flex align-items-center gap-2 mt-2">
+                    <input #faFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
+                          (change)="setFileData($event, 'findingAndAnalysisAnnex', false)" />
+                    <button type="button" class="btn btn-outline-primary btn-sm"
+                            (click)="faFile.click()"
+                            [attr.aria-label]="'Add attachment for Finding And Analysis'">
+                      <fa-icon icon="plus"></fa-icon> Add Attachment
+                    </button>
+                    <div *ngIf="editForm.get('findingAndAnalysisAnnex')!.value" class="form-text text-muted ms-2">
+                      <a (click)="openFile(editForm.get('findingAndAnalysisAnnex')!.value!, editForm.get('findingAndAnalysisAnnexContentType')!.value!)"
+                        class="btn btn-sm btn-outline-secondary me-2">
+                        <fa-icon icon="folder-open"></fa-icon> Open
+                      </a>
+                      <span>{{ editForm.get('findingAndAnalysisAnnexContentType')!.value }}, {{ byteSize(editForm.get('findingAndAnalysisAnnex')!.value!) }}</span>
+                      <button type="button"
+                              (click)="editForm.patchValue({ findingAndAnalysisAnnex: null, findingAndAnalysisAnnexContentType: null })"
+                              class="btn btn-sm btn-outline-danger ms-2">
+                        <fa-icon icon="times"></fa-icon> Remove
+                      </button>
+                    </div>
               </div>
-
+</div>
               <div *ngIf="isSectionVisible('findingAndAnalysis')" class="mb-2 d-flex justify-content-between align-items-center">
                 <small class="text-muted" *ngIf="!hasContent('findingAndAnalysis')">Fill "Finding And Analysis" to enable Additional Findings.</small>
                 <button
@@ -307,21 +402,8 @@
                 <quill-editor rows="6" class="form-control" name="methodology" id="field_methodology" data-cy="methodology"
                   formControlName="methodology"
                   style="resize: vertical; max-height: 300px; overflow-y: auto"></quill-editor>
-                <div class="d-flex align-items-center gap-2 mt-2">
-                  <input #metFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
-                  <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); metFile.click()"
-                          [attr.aria-label]="'Add attachment for Methodology'">
-                    <fa-icon icon="plus"></fa-icon> Add Attachment
-                  </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
-                </div>
-                <div *ngIf="
-                    editForm.get('methodology')!.invalid && (editForm.get('methodology')!.dirty || editForm.get('methodology')!.touched)
-                  ">
+                <div
+                  *ngIf="editForm.get('methodology')!.invalid && (editForm.get('methodology')!.dirty || editForm.get('methodology')!.touched)">
                   <small class="form-text text-danger" *ngIf="editForm.get('methodology')?.errors?.required"
                     jhiTranslate="entity.validation.required">
                     This field is required.
@@ -339,7 +421,7 @@
                       <span class="pull-start">{{ editForm.get('methodologyAnnexContentType')!.value }},
                         {{ byteSize(editForm.get('methodologyAnnex')!.value!) }}</span>
                       <button type="button"
-                        (click)="editForm.patchValue({ methodologyAnnex: undefined, methodologyAnnexContentType: undefined })"
+                        (click)="editForm.patchValue({ methodologyAnnex: null, methodologyAnnexContentType: null })"
                         class="btn btn-secondary btn-xs pull-end">
                         <fa-icon icon="times"></fa-icon>
                       </button>
@@ -356,7 +438,6 @@
               </div>
 
               
-              
 
               <div *ngIf="isSectionVisible('conclusion')" class="mb-4">
                 <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.conclusion"
@@ -365,15 +446,24 @@
                   style="resize: vertical; max-height: 300px; overflow-y: auto" formControlName="conclusion"></quill-editor>
                 <div class="d-flex align-items-center gap-2 mt-2">
                   <input #concFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
+                         (change)="setFileData($event, 'conclusionAnnex', false)" />
                   <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); concFile.click()"
+                          (click)="concFile.click()"
                           [attr.aria-label]="'Add attachment for Conclusion'">
                     <fa-icon icon="plus"></fa-icon> Add Attachment
                   </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+                  <div *ngIf="editForm.get('conclusionAnnex')!.value" class="form-text text-muted ms-2">
+                    <a (click)="openFile(editForm.get('conclusionAnnex')!.value!, editForm.get('conclusionAnnexContentType')!.value!)"
+                       class="btn btn-sm btn-outline-secondary me-2">
+                      <fa-icon icon="folder-open"></fa-icon> Open
+                    </a>
+                    <span>{{ editForm.get('conclusionAnnexContentType')!.value }}, {{ byteSize(editForm.get('conclusionAnnex')!.value!) }}</span>
+                    <button type="button"
+                            (click)="editForm.patchValue({ conclusionAnnex: null, conclusionAnnexContentType: null })"
+                            class="btn btn-sm btn-outline-danger ms-2">
+                      <fa-icon icon="times"></fa-icon> Remove
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -385,470 +475,29 @@
                   style="resize: vertical; max-height: 300px; overflow-y: auto"></quill-editor>
                 <div class="d-flex align-items-center gap-2 mt-2">
                   <input #recFile type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg"
-                         (change)="onFileSelected($event, additionalAttachments.length - 1)" />
+                         (change)="setFileData($event, 'recommendationAnnex', false)" />
                   <button type="button" class="btn btn-outline-primary btn-sm"
-                          (click)="addAttachmentRow(); recFile.click()"
+                          (click)="recFile.click()"
                           [attr.aria-label]="'Add attachment for Recommendation'">
                     <fa-icon icon="plus"></fa-icon> Add Attachment
                   </button>
-                  <span class="text-muted" *ngIf="additionalAttachments.length > 0">
-                    {{ additionalAttachments.length }} attachment(s)
-                  </span>
+                  <div *ngIf="editForm.get('recommendationAnnex')!.value" class="form-text text-muted ms-2">
+                    <a (click)="openFile(editForm.get('recommendationAnnex')!.value!, editForm.get('recommendationAnnexContentType')!.value!)"
+                       class="btn btn-sm btn-outline-secondary me-2">
+                      <fa-icon icon="folder-open"></fa-icon> Open
+                    </a>
+                    <span>{{ editForm.get('recommendationAnnexContentType')!.value }}, {{ byteSize(editForm.get('recommendationAnnex')!.value!) }}</span>
+                    <button type="button"
+                            (click)="editForm.patchValue({ recommendationAnnex: null, recommendationAnnexContentType: null })"
+                            class="btn btn-sm btn-outline-danger ms-2">
+                      <fa-icon icon="times"></fa-icon> Remove
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!--     <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.introductionAnnex" for="field_introductionAnnex"
-            >Introduction Annex</label
-          >
-          <div>
-            <div *ngIf="editForm.get('introductionAnnex')!.value" class="form-text text-danger clearfix">
-              <a
-                class="pull-start"
-                (click)="openFile(editForm.get('introductionAnnex')!.value!, editForm.get('introductionAnnexContentType')!.value!)"
-                jhiTranslate="entity.action.open"
-                >Open</a
-              ><br />
-              <span class="pull-start"
-                >{{ editForm.get('introductionAnnexContentType')!.value }}, {{ byteSize(editForm.get('introductionAnnex')!.value!) }}</span
-              >
-              <button
-                type="button"
-                (click)="editForm.patchValue({ introductionAnnex: undefined, introductionAnnexContentType: undefined })"
-                class="btn btn-secondary btn-xs pull-end"
-              >
-                <fa-icon icon="times"></fa-icon>
-              </button>
-            </div>
-            <input
-              type="file"
-              id="file_introductionAnnex"
-              data-cy="introductionAnnex"
-              (change)="setFileData($event, 'introductionAnnex', false)"
-              jhiTranslate="entity.action.addblob"
-            />
-          </div>
-          <input
-            type="hidden"
-            class="form-control"
-            name="introductionAnnex"
-            id="field_introductionAnnex"
-            data-cy="introductionAnnex"
-            formControlName="introductionAnnex"
-          />
-          <input
-            type="hidden"
-            class="form-control"
-            name="introductionAnnexContentType"
-            id="field_introductionAnnexContentType"
-            formControlName="introductionAnnexContentType"
-          />
-        </div> -->
-
-          <!--  <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.objectiveAnnex" for="field_objectiveAnnex"
-            >Objective Annex</label
-          >
-          <div>
-            <div *ngIf="editForm.get('objectiveAnnex')!.value" class="form-text text-danger clearfix">
-              <a
-                class="pull-start"
-                (click)="openFile(editForm.get('objectiveAnnex')!.value!, editForm.get('objectiveAnnexContentType')!.value!)"
-                jhiTranslate="entity.action.open"
-                >Open</a
-              ><br />
-              <span class="pull-start"
-                >{{ editForm.get('objectiveAnnexContentType')!.value }}, {{ byteSize(editForm.get('objectiveAnnex')!.value!) }}</span
-              >
-              <button
-                type="button"
-                (click)="editForm.patchValue({ objectiveAnnex: undefined, objectiveAnnexContentType: undefined })"
-                class="btn btn-secondary btn-xs pull-end"
-              >
-                <fa-icon icon="times"></fa-icon>
-              </button>
-            </div>
-            <input
-              type="file"
-              id="file_objectiveAnnex"
-              data-cy="objectiveAnnex"
-              (change)="setFileData($event, 'objectiveAnnex', false)"
-              jhiTranslate="entity.action.addblob"
-            />
-          </div>
-          <input
-            type="hidden"
-            class="form-control"
-            name="objectiveAnnex"
-            id="field_objectiveAnnex"
-            data-cy="objectiveAnnex"
-            formControlName="objectiveAnnex"
-          />
-          <input
-            type="hidden"
-            class="form-control"
-            name="objectiveAnnexContentType"
-            id="field_objectiveAnnexContentType"
-            formControlName="objectiveAnnexContentType"
-          />
-        </div> -->
-
-          <!--     <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.scopeAnnex" for="field_scopeAnnex"
-            >Scope Annex</label
-          >
-          <div>
-            <div *ngIf="editForm.get('scopeAnnex')!.value" class="form-text text-danger clearfix">
-              <a
-                class="pull-start"
-                (click)="openFile(editForm.get('scopeAnnex')!.value!, editForm.get('scopeAnnexContentType')!.value!)"
-                jhiTranslate="entity.action.open"
-                >Open</a
-              ><br />
-              <span class="pull-start"
-                >{{ editForm.get('scopeAnnexContentType')!.value }}, {{ byteSize(editForm.get('scopeAnnex')!.value!) }}</span
-              >
-              <button
-                type="button"
-                (click)="editForm.patchValue({ scopeAnnex: undefined, scopeAnnexContentType: undefined })"
-                class="btn btn-secondary btn-xs pull-end"
-              >
-                <fa-icon icon="times"></fa-icon>
-              </button>
-            </div>
-            <input
-              type="file"
-              id="file_scopeAnnex"
-              data-cy="scopeAnnex"
-              (change)="setFileData($event, 'scopeAnnex', false)"
-              jhiTranslate="entity.action.addblob"
-            />
-          </div>
-          <input
-            type="hidden"
-            class="form-control"
-            name="scopeAnnex"
-            id="field_scopeAnnex"
-            data-cy="scopeAnnex"
-            formControlName="scopeAnnex"
-          />
-          <input
-            type="hidden"
-            class="form-control"
-            name="scopeAnnexContentType"
-            id="field_scopeAnnexContentType"
-            formControlName="scopeAnnexContentType"
-          />
-        </div> -->
-
-          <!--    <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.limitationAnnex" for="field_limitationAnnex"
-            >Limitation Annex</label
-          >
-          <div>
-            <div *ngIf="editForm.get('limitationAnnex')!.value" class="form-text text-danger clearfix">
-              <a
-                class="pull-start"
-                (click)="openFile(editForm.get('limitationAnnex')!.value!, editForm.get('limitationAnnexContentType')!.value!)"
-                jhiTranslate="entity.action.open"
-                >Open</a
-              ><br />
-              <span class="pull-start"
-                >{{ editForm.get('limitationAnnexContentType')!.value }}, {{ byteSize(editForm.get('limitationAnnex')!.value!) }}</span
-              >
-              <button
-                type="button"
-                (click)="editForm.patchValue({ limitationAnnex: undefined, limitationAnnexContentType: undefined })"
-                class="btn btn-secondary btn-xs pull-end"
-              >
-                <fa-icon icon="times"></fa-icon>
-              </button>
-            </div>
-            <input
-              type="file"
-              id="file_limitationAnnex"
-              data-cy="limitationAnnex"
-              (change)="setFileData($event, 'limitationAnnex', false)"
-              jhiTranslate="entity.action.addblob"
-            />
-          </div>
-          <input
-            type="hidden"
-            class="form-control"
-            name="limitationAnnex"
-            id="field_limitationAnnex"
-            data-cy="limitationAnnex"
-            formControlName="limitationAnnex"
-          />
-          <input
-            type="hidden"
-            class="form-control"
-            name="limitationAnnexContentType"
-            id="field_limitationAnnexContentType"
-            formControlName="limitationAnnexContentType"
-          />
-        </div> -->
-
-          <!--         <div class="row mb-3 align-items-center" (click)="toggleSection('findingAndAnalysis')">
-          <div class="col- auto">
-          <fa-icon [icon]="isSectionOpen('findingAndAnalysis') ? 'chevron-circle-up' : 'chevron-circle-down'"></fa-icon>
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysis" for="field_findingAndAnalysis"
-            >Finding And Analysis</label
-          >
-          
-          <div class="mb-3" *ngIf="isSectionOpen('findingAndAnalysis')"> -->
-          <!-- *ngIf="isSectionOpen('findingAndAnalysis')" -->
-          <!-- <quill-editor
-            class="form-control"
-            name="findingAndAnalysis"
-            id="field_findingAndAnalysis"
-            data-cy="findingAndAnalysis"
-            formControlName="findingAndAnalysis"
-            (click)="$event.stopPropagation()"
-            rows="4"
-          ></quill-editor>
-        </div>
-        </div> -->
-          <!--  <div formArrayName="additionalFindings">
-          <div *ngFor="let control of additionalFindingsControls; let i = index">
-            <textarea class="form-control" [formControl]="control" placeholder="Additional Finding {{ i + 1 }}"></textarea>
-          </div>
-        </div> 
-        <button type="button" (click)="addFinding()">Add Finding</button>
-        -->
-
-          <!--        <div class="row mb-3" (click)="toggleSection('findingAndAnalysis')">
-          <fa-icon [icon]="isSectionOpen('findingAndAnalysis') ? 'chevron-circle-up' : 'chevron-circle-down'"></fa-icon>
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysis" for="field_findingAndAnalysis"
-            >Finding And Analysis</label
-          >
-          <textarea
-            *ngIf="isSectionOpen('findingAndAnalysis')"
-            class="form-control"
-            name="findingAndAnalysis"
-            id="field_findingAndAnalysis"
-            data-cy="findingAndAnalysis"
-            formControlName="findingAndAnalysis"
-            (click)="$event.stopPropagation()"
-          ></textarea>
-        </div> -->
-          <!--      <div class="row mb-3" (click)="toggleSection('findingAndAnalysis')">
-          <fa-icon [icon]="isSectionOpen('findingAndAnalysis') ? 'chevron-circle-up' : 'chevron-circle-down'"></fa-icon>
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysis" for="field_findingAndAnalysis">
-            Finding And Analysis
-          </label>
-          
-          <div *ngIf="isSectionOpen('findingAndAnalysis')">
-            <quill-editor
-              class="form-control"
-              formControlName="findingAndAnalysis"
-              id="field_findingAndAnalysis"
-              [modules]="quillModules"
-            ></quill-editor>
-          </div>
-        </div> -->
-
-          <!-- <div formArrayName="additionalAttachments">
-          <label>Additional Attachments</label>
-          <div *ngFor="let attachment of additionalAttachments.controls; let i = index" [formGroupName]="i">
-            <input type="file" (change)="onFileSelected($event, i)" />
-            <button type="button" (click)="removeAttachment(i)">Remove</button>
-          </div>
-          <button type="button" (click)="addAttachment()">Add Attachment</button>
-        </div> -->
-
-          <!--   <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.conclusionAnnex" for="field_conclusionAnnex"
-            >Conclusion Annex</label
-          >
-          <div>
-            <div *ngIf="editForm.get('conclusionAnnex')!.value" class="form-text text-danger clearfix">
-              <a
-                class="pull-start"
-                (click)="openFile(editForm.get('conclusionAnnex')!.value!, editForm.get('conclusionAnnexContentType')!.value!)"
-                jhiTranslate="entity.action.open"
-                >Open</a
-              ><br />
-              <span class="pull-start"
-                >{{ editForm.get('conclusionAnnexContentType')!.value }}, {{ byteSize(editForm.get('conclusionAnnex')!.value!) }}</span
-              >
-              <button
-                type="button"
-                (click)="editForm.patchValue({ conclusionAnnex: undefined, conclusionAnnexContentType: undefined })"
-                class="btn btn-secondary btn-xs pull-end"
-              >
-                <fa-icon icon="times"></fa-icon>
-              </button>
-            </div>
-            <input
-              type="file"
-              id="file_conclusionAnnex"
-              data-cy="conclusionAnnex"
-              (change)="setFileData($event, 'conclusionAnnex', false)"
-              jhiTranslate="entity.action.addblob"
-            />
-          </div>
-          <input
-            type="hidden"
-            class="form-control"
-            name="conclusionAnnex"
-            id="field_conclusionAnnex"
-            data-cy="conclusionAnnex"
-            formControlName="conclusionAnnex"
-          />
-          <input
-            type="hidden"
-            class="form-control"
-            name="conclusionAnnexContentType"
-            id="field_conclusionAnnexContentType"
-            formControlName="conclusionAnnexContentType"
-          />
-        </div> -->
-
-          <!--   <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.recommendationAnnex" for="field_recommendationAnnex"
-            >Recommendation Annex</label
-          >
-          <div>
-            <div *ngIf="editForm.get('recommendationAnnex')!.value" class="form-text text-danger clearfix">
-              <a
-                class="pull-start"
-                (click)="openFile(editForm.get('recommendationAnnex')!.value!, editForm.get('recommendationAnnexContentType')!.value!)"
-                jhiTranslate="entity.action.open"
-                >Open</a
-              ><br />
-              <span class="pull-start"
-                >{{ editForm.get('recommendationAnnexContentType')!.value }},
-                {{ byteSize(editForm.get('recommendationAnnex')!.value!) }}</span
-              >
-              <button
-                type="button"
-                (click)="editForm.patchValue({ recommendationAnnex: undefined, recommendationAnnexContentType: undefined })"
-                class="btn btn-secondary btn-xs pull-end"
-              >
-                <fa-icon icon="times"></fa-icon>
-              </button>
-            </div>
-            <input
-              type="file"
-              id="file_recommendationAnnex"
-              data-cy="recommendationAnnex"
-              (change)="setFileData($event, 'recommendationAnnex', false, i)"
-              jhiTranslate="entity.action.addblob"
-            />
-          </div>
-          <input
-            type="hidden"
-            class="form-control"
-            name="recommendationAnnex"
-            id="field_recommendationAnnex"
-            data-cy="recommendationAnnex"
-            formControlName="recommendationAnnex"
-          />
-          <input
-            type="hidden"
-            class="form-control"
-            name="recommendationAnnexContentType"
-            id="field_recommendationAnnexContentType"
-            formControlName="recommendationAnnexContentType"
-          />
-        </div> -->
-          <!-- <option *ngFor="let employee of employee" [value]="employee.id">{{ employee.name }}</option> -->
-          <!-- <div class="form-group">
-          <label class="form-label" jhiTranslate="fraudMgtApp.team.employee" for="field_employees">Select
-            Employees:</label>
-          <select multiple class="form-control" name="employee" id="field_employees" data-cy="employee"
-            formControlName="employee" (change)="onEmployeeChange($event)">
-
-            <option *ngFor="let emp of employee" [value]="emp.id">{{ emp.name }}</option>
-          </select>
-        </div> -->
-
-          <div class="row mb-4">
-           <!--  <div class="col-md-6">
-              <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.nameOfMembers"
-                for="field_nameOfMembers">Name Of Members</label>
-              <select multiple class="form-control" name="nameOfMembers" id="field_nameOfMembers"
-                data-cy="nameOfMembers" formControlName="nameOfMembers">
-                <option *ngFor="let names of employee" [value]="names.id">{{ names.name }}</option>
-              </select>
-            </div> -->
-
-            <!-- <div class="col-md-6">
-              <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.signature"
-                for="field_signature">Signature</label>
-              <select class="form-control" name="signature" id="field_signature" data-cy="signature"
-                formControlName="signature">
-                <option *ngFor="let signature of signature" [value]="signature.id">
-                  {{ signature.signatureName }}
-                </option>
-              </select>
-            </div> -->
-
-            <div class="col-md-6">
-              <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.references"
-                for="field_references">References</label>
-              <div>
-                <div *ngIf="editForm.get('references')!.value" class="form-text text-danger clearfix">
-                  <a class="pull-start"
-                    (click)="openFile(editForm.get('references')!.value!, editForm.get('referencesContentType')!.value!)"
-                    jhiTranslate="entity.action.open">Open</a><br />
-                  <span class="pull-start">{{ editForm.get('referencesContentType')!.value }}, {{
-                    byteSize(editForm.get('references')!.value!) }}</span>
-                  <button type="button"
-                    (click)="editForm.patchValue({ references: undefined, referencesContentType: undefined })"
-                    class="btn btn-secondary btn-xs pull-end">
-                    <fa-icon icon="times"></fa-icon>
-                  </button>
-                </div>
-                <input type="file" id="file_references" data-cy="references"
-                  (change)="setFileData($event, 'references', false)" jhiTranslate="entity.action.addblob" />
-              </div>
-              <input type="hidden" class="form-control" name="references" id="field_references" data-cy="references"
-                formControlName="references" />
-              <input type="hidden" class="form-control" name="referencesContentType" id="field_referencesContentType"
-                formControlName="referencesContentType" />
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.publicationDate"
-                for="field_publicationDate">Publication Date</label>
-              <div class="d-flex">
-                <input id="field_publicationDate" data-cy="publicationDate" type="datetime-local" class="form-control"
-                  name="publicationDate" formControlName="publicationDate" placeholder="YYYY-MM-DD HH:mm" />
-              </div>
-            </div>
-          </div>
-
-          <!-- <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.author" for="field_author">Author</label>
-          <input type="text" class="form-control" name="author" id="field_author" data-cy="author" formControlName="author" />
-        </div> -->
-
-          <!-- <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.employee" for="field_employee">Employee</label>
-          <select
-            class="form-control"
-            id="field_employee"
-            data-cy="employee"
-            name="employee"
-            formControlName="employee"
-            [compareWith]="compareEmployee"
-          >
-            <option [ngValue]="null"></option>
-            <option [ngValue]="employeeOption" *ngFor="let employeeOption of employeesSharedCollection">{{ employeeOption.name }}</option>
-          </select>
-        </div>
-
-        <div class="row mb-3">
-          <label class="form-label" jhiTranslate="fraudMgtApp.fraudInvestigationReport.team" for="field_team">Team</label>
-          <select class="form-control" id="field_team" data-cy="team" name="team" formControlName="team" [compareWith]="compareTeam">
-            <option [ngValue]="null"></option>
-            <option [ngValue]="teamOption" *ngFor="let teamOption of teamsSharedCollection">{{ teamOption.teamName }}</option>
-          </select>
-        </div> -->
         </div>
         <div>
           <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary"
@@ -856,7 +505,6 @@
             <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
           </button>
 
-          <!-- Save Button (will be hidden after submission) -->
           <button *ngIf="!isSubmitted" type="submit" id="save-entity" data-cy="entityCreateSaveButton"
             [disabled]="editForm.invalid || isSaving" class="btn btn-primary" (click)="save($event)">
             <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>

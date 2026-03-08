@@ -72,8 +72,8 @@ export class NavbarComponent implements OnInit {
       this.inProduction = profileInfo.inProduction;
       this.openAPIEnabled = profileInfo.openAPIEnabled;
 
-  document.body.classList.remove('dark-theme', 'purple-theme'); // Ensure no theme is applied initially
-    document.body.classList.add('light-theme'); // Add light theme initially
+  document.body.classList.remove('dark-theme', 'purple-theme'); 
+    document.body.classList.add('light-theme');
     });
 
     this.accountService.getAuthenticationState().subscribe(account => {

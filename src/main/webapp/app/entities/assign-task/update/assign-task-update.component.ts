@@ -360,10 +360,40 @@ canEditEndDate(): boolean {
   }
 
   setFileData(event: Event, field: string, isImage: boolean): void {
-    this.dataUtils.loadFileToForm(event, this.editForm, field, isImage).subscribe({
-      error: (err: FileLoadError) =>
-        this.eventManager.broadcast(new EventWithContent<AlertError>('fraudMgtApp.error', { ...err, key: 'error.file.' + err.key })),
-    });
+    try {
+      // Clear any previous file data first
+      this.editForm.patchValue({
+        [field]: null,
+        [field + 'ContentType']: null,
+      });
+
+      this.dataUtils.loadFileToForm(event, this.editForm, field, isImage).subscribe({
+        next: () => {
+          console.log('File loaded successfully for field:', field);
+          this.cdRef.detectChanges();
+        },
+        error: (err: FileLoadError) => {
+          console.error('File load error for field', field, ':', err);
+          // Clear the file input
+          const fileInput = event.target as HTMLInputElement;
+          if (fileInput) {
+            fileInput.value = '';
+          }
+          this.eventManager.broadcast(new EventWithContent<AlertError>('fraudMgtApp.error', { ...err, key: 'error.file.' + err.key }));
+        },
+      });
+    } catch (error) {
+      console.error('Unexpected error in setFileData for field', field, ':', error);
+      // Clear the file input
+      const fileInput = event.target as HTMLInputElement;
+      if (fileInput) {
+        fileInput.value = '';
+      }
+      this.eventManager.broadcast(new EventWithContent<AlertError>('fraudMgtApp.error', {
+        message: 'Unexpected error occurred while processing the file',
+        key: 'could.not.extract'
+      }));
+    }
   }
 
   previousState(): void {

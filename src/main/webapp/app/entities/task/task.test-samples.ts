@@ -16,7 +16,6 @@ export const sampleWithPartialData: ITask = {
   dueDate: dayjs('2023-08-24'),
   attachment: '../fake-data/blob/hipster.png',
   attachmentContentType: 'unknown',
-  status: StatusEnum['NEW'],
 };
 
 export const sampleWithFullData: ITask = {
@@ -26,7 +25,6 @@ export const sampleWithFullData: ITask = {
   dueDate: dayjs('2023-08-24'),
   attachment: '../fake-data/blob/hipster.png',
   attachmentContentType: 'unknown',
-  status: StatusEnum['NEW'],
 };
 
 export const sampleWithNewData: NewTask = {

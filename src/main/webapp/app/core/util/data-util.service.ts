@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Observable, Observer } from 'rxjs';
 
@@ -17,6 +17,7 @@ export interface FileLoadError {
   providedIn: 'root',
 })
 export class DataUtils {
+  constructor(private ngZone: NgZone) {}
   /**
    * Method to find the byte size of the string provides
    */
@@ -54,40 +55,72 @@ export class DataUtils {
    * @param editForm the form group where the input field is located
    * @param field the field name to set the file's 'base 64 data' on
    * @param isImage boolean representing if the file represented by the event is an image
-   * @returns an observable that loads file to form field and completes if sussessful
+   * @returns an observable that loads file to form field and completes if successful
    *      or returns error as FileLoadError on failure
    */
   loadFileToForm(event: Event, editForm: FormGroup, field: string, isImage: boolean): Observable<void> {
     return new Observable((observer: Observer<void>) => {
-      const eventTarget: HTMLInputElement | null = event.target as HTMLInputElement | null;
-      if (eventTarget?.files?.[0]) {
-        const file: File = eventTarget.files[0];
-        if (isImage && !file.type.startsWith('image/')) {
-          const error: FileLoadError = {
-            message: `File was expected to be an image but was found to be '${file.type}'`,
-            key: 'not.image',
-            params: { fileType: file.type },
-          };
-          observer.error(error);
-        } else {
-          const fieldContentType: string = field + 'ContentType';
-          this.toBase64(file, (base64Data: string) => {
-            editForm.patchValue({
-              [field]: base64Data,
-              [fieldContentType]: file.type,
+      // Run file processing outside Angular's zone to avoid extension interference
+      this.ngZone.runOutsideAngular(() => {
+        const eventTarget: HTMLInputElement | null = event.target as HTMLInputElement | null;
+        if (eventTarget?.files?.[0]) {
+          const file: File = eventTarget.files[0];
+          if (isImage && !file.type.startsWith('image/')) {
+            this.ngZone.run(() => {
+              const error: FileLoadError = {
+                message: `File was expected to be an image but was found to be '${file.type}'`,
+                key: 'not.image',
+                params: { fileType: file.type },
+              };
+              observer.error(error);
             });
-            observer.next();
-            observer.complete();
+          } else {
+            const fieldContentType: string = field + 'ContentType';
+
+            // Add timeout to prevent hanging
+            const timeoutId = setTimeout(() => {
+              this.ngZone.run(() => {
+                const error: FileLoadError = {
+                  message: 'File reading timed out',
+                  key: 'could.not.extract',
+                  params: { event },
+                };
+                observer.error(error);
+              });
+            }, 30000); // 30 second timeout
+
+            this.toBase64(file, (base64Data: string) => {
+              clearTimeout(timeoutId);
+              this.ngZone.run(() => {
+                if (base64Data) {
+                  editForm.patchValue({
+                    [field]: base64Data,
+                    [fieldContentType]: file.type,
+                  });
+                  observer.next();
+                  observer.complete();
+                } else {
+                  const error: FileLoadError = {
+                    message: 'Could not convert file to base64',
+                    key: 'could.not.extract',
+                    params: { event },
+                  };
+                  observer.error(error);
+                }
+              });
+            });
+          }
+        } else {
+          this.ngZone.run(() => {
+            const error: FileLoadError = {
+              message: 'Could not extract file',
+              key: 'could.not.extract',
+              params: { event },
+            };
+            observer.error(error);
           });
         }
-      } else {
-        const error: FileLoadError = {
-          message: 'Could not extract file',
-          key: 'could.not.extract',
-          params: { event },
-        };
-        observer.error(error);
-      }
+      });
     });
   }
 
@@ -95,14 +128,63 @@ export class DataUtils {
    * Method to convert the file to base64
    */
   private toBase64(file: File, callback: (base64Data: string) => void): void {
-    const fileReader: FileReader = new FileReader();
-    fileReader.onload = (e: ProgressEvent<FileReader>) => {
-      if (typeof e.target?.result === 'string') {
-        const base64Data: string = e.target.result.substring(e.target.result.indexOf('base64,') + 'base64,'.length);
-        callback(base64Data);
+    // Run file reading outside Angular's zone to avoid extension interference
+    this.ngZone.runOutsideAngular(() => {
+      try {
+        const fileReader: FileReader = new FileReader();
+
+        fileReader.onload = (e: ProgressEvent<FileReader>) => {
+          this.ngZone.run(() => {
+            try {
+              if (typeof e.target?.result === 'string') {
+                const base64Data: string = e.target.result.substring(e.target.result.indexOf('base64,') + 'base64,'.length);
+                callback(base64Data);
+              } else {
+                console.warn('FileReader result is not a string');
+                callback('');
+              }
+            } catch (error) {
+              console.error('Error processing file data:', error);
+              callback('');
+            }
+          });
+        };
+
+        fileReader.onerror = (error: ProgressEvent<FileReader>) => {
+          this.ngZone.run(() => {
+            console.error('FileReader error:', error);
+            callback('');
+          });
+        };
+
+        fileReader.onabort = (error: ProgressEvent<FileReader>) => {
+          this.ngZone.run(() => {
+            console.error('FileReader aborted:', error);
+            callback('');
+          });
+        };
+
+        // Add a timeout to prevent hanging
+        const timeoutId = setTimeout(() => {
+          this.ngZone.run(() => {
+            console.warn('FileReader timed out');
+            fileReader.abort();
+            callback('');
+          });
+        }, 10000); // 10 second timeout
+
+        fileReader.onloadend = () => {
+          clearTimeout(timeoutId);
+        };
+
+        fileReader.readAsDataURL(file);
+      } catch (error) {
+        this.ngZone.run(() => {
+          console.error('Error initializing FileReader:', error);
+          callback('');
+        });
       }
-    };
-    fileReader.readAsDataURL(file);
+    });
   }
 
   private endsWith(suffix: string, str: string): boolean {

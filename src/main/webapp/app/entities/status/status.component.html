@@ -33,7 +33,10 @@
     <tbody>
       <tr>
         <td>{{ whistleBlowerReport.fullName }}</td>
-        <td>{{ whistleBlowerReport.message }}</td>
+         <td [attr.data.toogle]="'tooltip'" [attr.data-placement]="'top'"
+            [attr.title]="whistleBlowerReport.message">
+            <span [innerHTML]="(whistleBlowerReport.message) | slice: 0:50"></span>
+          </td>
         <td>{{ whistleBlowerReport.genderType }}</td>
         <td>{{ whistleBlowerReport.reportStatus }}</td>
       </tr>

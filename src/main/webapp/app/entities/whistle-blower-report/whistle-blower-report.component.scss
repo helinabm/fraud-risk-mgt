@@ -1,0 +1,31 @@
+// Highlight new/unviewed reports
+.table tbody tr.fw-bold {
+  background-color: #fff3cd; // Light yellow
+  border-left: 4px solid #ffc107; // Yellow left border
+  font-weight: 500;
+}
+
+// Disabled dropdown items styling
+.dropdown-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f8f9fa;
+  
+  &:hover {
+    background-color: #f8f9fa;
+    color: #6c757d;
+  }
+}
+
+// Badge styling for disable reasons
+.badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+  margin-left: 0.25rem;
+}
+
+// Ensure table rows have proper padding for readability
+.table tbody tr {
+  transition: background-color 0.15s ease-in-out;
+}

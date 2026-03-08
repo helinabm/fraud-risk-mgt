@@ -36,7 +36,7 @@ import { AdditionalFindingFormModel } from 'app/shared/additionalFinding.model';
 })
 export class FraudInvestigationReportUpdateComponent implements OnInit {
   isSaving = false;
-  isSubmitted = false; // Track if the report is submitted
+  isSubmitted = false; 
   fraudInvestigationReport: IFraudInvestigationReport | null = null;
   employee: IEmployee[] | undefined | null = [];
   employeesSharedCollection: IEmployee[] = [];
@@ -87,8 +87,6 @@ export class FraudInvestigationReportUpdateComponent implements OnInit {
     private fb: FormBuilder,
     private modalService: NgbModal,
     protected whistleBlowerReportService: WhistleBlowerReportService,
-    private assignTaskService: AssignTaskService,
-    private router: Router,
     private alertService: AlertService
   ) {}
 
@@ -142,13 +140,13 @@ export class FraudInvestigationReportUpdateComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.readAsDataURL(file); // Convert to Base64
+      reader.readAsDataURL(file);
       reader.onload = () => {
-        const base64String = (reader.result as string).split(',')[1]; // Remove `data:mime/type;base64,`
+        const base64String = (reader.result as string).split(',')[1];
 
         const attachmentsArray = this.editForm.controls['additionalAttachments'] as FormArray;
         attachmentsArray.at(index).patchValue({
-          file: base64String, // Store as Base64
+          file: base64String, 
           contentType: file.type,
         });
       };
@@ -279,10 +277,47 @@ export class FraudInvestigationReportUpdateComponent implements OnInit {
       this.selectedItems = this.selectedEmployees.map(employee => employee.id);
     }
   }
+openExecutiveSummaryAnnex(): void {
+  const file = this.editForm.get('executiveSummaryAnnex')?.value as string;
+  const type = this.editForm.get('executiveSummaryAnnexContentType')?.value as string;
 
-  byteSize(base64String: string): string {
-    return this.dataUtils.byteSize(base64String);
+  if (file && type) {
+    this.openFile(file, type);
   }
+}
+
+getExecutiveSummaryAnnexSize(): string {
+  const file = this.editForm.get('executiveSummaryAnnex')?.value as string;
+  return file ? this.byteSize(file) : '';
+}
+
+openIntroductionAnnex(): void {
+  const file = this.editForm.get('introductionAnnex')?.value as string;
+  const type = this.editForm.get('introductionAnnexContentType')?.value as string;
+
+  if (file && type) {
+    this.openFile(file, type);
+  }
+}
+
+getIntroductionAnnexSize(): string {
+  const file = this.editForm.get('introductionAnnex')?.value as string;
+  return file ? this.byteSize(file) : '';
+}
+
+byteSize(base64String: string | null | undefined): string {
+  if (!base64String) {
+    return '';
+  }
+  return this.dataUtils.byteSize(base64String);
+}
+
+// openFile(base64String: string | null | undefined, contentType: string | null | undefined): void {
+//   if (!base64String) {
+//     return;
+//   }
+//   this.dataUtils.openFile(base64String, contentType);
+// }
 
   toggleSection(section: string): void {
     if (this.isSectionOpen(section)) {
@@ -310,6 +345,66 @@ export class FraudInvestigationReportUpdateComponent implements OnInit {
 
   removeAttachmentRow(index: number): void {
     this.additionalAttachments.removeAt(index);
+  }
+
+  // Dynamic section annex attachments
+  getSectionAnnexes(section: string): FormArray {
+    return this.editForm.get(`${section}Annexes`) as FormArray;
+  }
+
+  addSectionAnnex(section: string): void {
+    const annexes = this.getSectionAnnexes(section);
+    const group = this.fb.group({
+      file: new FormControl<string | null>(null),
+      contentType: new FormControl<string | null>(null),
+    });
+    annexes.push(group);
+  }
+
+  removeSectionAnnex(section: string, index: number): void {
+    const annexes = this.getSectionAnnexes(section);
+    annexes.removeAt(index);
+  }
+
+  onSectionAnnexSelected(event: Event, section: string): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const maxBytes = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxBytes) {
+      this.alertService.addAlert({ type: 'danger', message: 'File exceeds 5MB.' });
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(',')[1];
+      this.addSectionAnnex(section);
+      const annexes = this.getSectionAnnexes(section);
+      const lastAnnex = annexes.at(annexes.length - 1) as FormGroup;
+      lastAnnex.patchValue({
+        file: base64,
+        contentType: file.type || null,
+      });
+      input.value = '';
+    };
+  }
+
+  openSectionAnnex(section: string, index: number): void {
+    const annexes = this.getSectionAnnexes(section);
+    const annex = annexes.at(index) as FormGroup;
+    const file = annex.get('file')?.value;
+    const contentType = annex.get('contentType')?.value;
+    if (file) {
+      this.dataUtils.openFile(file, contentType);
+    }
+  }
+
+  removeSectionAnnexFile(section: string, index: number): void {
+    this.removeSectionAnnex(section, index);
   }
 
   setFileData(event: Event, field: string, isImage: boolean): void {

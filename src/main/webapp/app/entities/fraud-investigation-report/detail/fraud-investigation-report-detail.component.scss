@@ -1,58 +1,867 @@
+// Notification Toast Styles
+.notification-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1050;
+  max-width: 400px;
+  
+  .notification-toast {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border-radius: var(--border-radius);
+    animation: slideInRight 0.3s ease-out;
+    
+    .notification-content {
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      
+      fa-icon {
+        font-size: 1.1rem;
+      }
+    }
+    
+    &.alert-success {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb);
+      border-color: #28a745;
+      color: #155724;
+      
+      .notification-content fa-icon {
+        color: #28a745;
+      }
+    }
+    
+    &.alert-danger {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      border-color: #dc3545;
+      color: #721c24;
+      
+      .notification-content fa-icon {
+        color: #dc3545;
+      }
+    }
+    
+    .btn-close {
+      font-size: 0.875rem;
+      opacity: 0.7;
+      
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+// World-Class Banking Fraud Management System Styles
+// Professional, secure, and enterprise-grade design
+
 :host {
+  display: block;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  min-height: 100vh;
+  
+  // Banking-grade color scheme
+  --primary-color: #1e3a8a;        // Deep blue - trust, security
+  --secondary-color: #64748b;      // Professional gray
+  --success-color: #059669;        // Banking green
+  --warning-color: #d97706;        // Professional amber
+  --danger-color: #dc2626;         // Banking red
+  --dark-color: #1e293b;           // Professional dark
+  --light-color: #f8fafc;          // Clean white
+  --border-color: #e2e8f0;         // Subtle borders
+  
+  // Professional spacing and sizing
+  --border-radius: 0.5rem;
+  --box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --transition: all 0.2s ease-in-out;
+}
+
+// Main container and layout
+.fraud-report-detail {
+  padding: 2rem 0;
+  
+  @media (max-width: 768px) {
+    padding: 1rem 0;
+  }
+}
+
+// Header// Professional banking header
+.report-header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #2563eb 100%);
+  color: white;
+  padding: 2rem 0;
+  border-bottom: 3px solid var(--success-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  
+  .security-badge {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 0.375rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    
+    .security-text {
+      color: #10b981;
+    }
+    
+    fa-icon {
+      color: #10b981;
+    }
+  }
+  
+  .classification-badge {
+    background: rgba(220, 38, 38, 0.2);
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    
+    fa-icon {
+      color: #ef4444;
+    }
+  }
+  
+  .report-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.025em;
+    color: white;
+    
+    @media (max-width: 768px) {
+      font-size: 1.5rem;
+    }
+  }
+  
+  .report-meta {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    opacity: 0.9;
+    
+    .case-id {
+      font-weight: 600;
+      margin-right: 1rem;
+      
+      &::before {
+        content: '🔍';
+        margin-right: 0.5rem;
+      }
+    }
+    
+    .report-date {
+      &::before {
+        content: '📅';
+        margin-right: 0.5rem;
+      }
+    }
+  }
+  
+  .report-actions {
+    .btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius);
+      backdrop-filter: blur(10px);
+      transition: var(--transition);
+      
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      
+      &.btn-primary {
+        background: var(--success-color);
+        border-color: var(--success-color);
+        
+        &:hover:not(:disabled) {
+          background: #047857;
+          border-color: #047857;
+          transform: translateY(-2px);
+          box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+        }
+      }
+    }
+  }
+}
+
+// Upload section
+.upload-section {
+  border: none;
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+  transition: var(--transition);
+  
+  &:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  }
+  
+  .card-title {
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    
+    fa-icon {
+      color: var(--warning-color);
+    }
+  }
+  
+  .upload-form {
+    .form-control {
+      border: 2px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      
+      &:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+      }
+    }
+    
+    .btn-success {
+      background: var(--success-color);
+      border-color: var(--success-color);
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--border-radius);
+      transition: var(--transition);
+      
+      &:hover:not(:disabled) {
+        background: #047857;
+        border-color: #047857;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// Report content sections
+.report-details {
+  border: none;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  background: white;
+  border-top: 4px solid var(--primary-color);
+  
+  .entity-details {
+    dt {
+      font-weight: 700;
+      color: var(--secondary-color);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      margin-bottom: 0.5rem;
+    }
+    
+    dd {
+      margin-bottom: 1.5rem;
+      color: var(--dark-color);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      
+      code {
+        background: #f1f5f9;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        font-size: 0.875rem;
+        color: var(--primary-color);
+        border: 1px solid #e2e8f0;
+      }
+      
+      .badge {
+        font-weight: 600;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        
+        &.bg-info {
+          background: #dbeafe !important;
+          color: #1e40af !important;
+          border: 1px solid #bfdbfe;
+        }
+      }
+      
+      .author-name, .member-name {
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 1rem;
+      }
+      
+      .signature {
+        font-family: 'Dancing Script', cursive;
+        color: var(--dark-color);
+        font-size: 1.25rem;
+      }
+    }
+  }
+  
+  .section-divider {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+    margin: 2rem 0;
+  }
+  
+  .section-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -0.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: var(--success-color);
+      border-radius: 2px;
+    }
+  }
+  
+  .content-section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #fafbfc;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+    
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border-color: #cbd5e1;
+    }
+    
+    dt {
+      font-weight: 600;
+      color: var(--primary-color);
+      font-size: 1.1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      
+      &::before {
+        content: '▸';
+        color: var(--success-color);
+        font-weight: 700;
+        margin-right: 0.5rem;
+      }
+    }
+    
+    dd {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Content sections styling
+.content-section {
+  margin-bottom: 2rem;
+  
+  .rich-content {
+    line-height: 1.6;
+    color: var(--dark-color);
+    
+    // Handle rich text content safely
+    ::ng-deep {
+      p {
+        margin-bottom: 1rem;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      
+      ul, ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+      }
+      
+      h1, h2, h3, h4, h5, h6 {
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        page-break-after: avoid;
+      }
+      
+      // PDF-compatible text wrapping
+      * {
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+      }
+    }
+  }
+  
+  .attachment-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    
+    .btn {
+      border-radius: var(--border-radius);
+      transition: var(--transition);
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+      }
+    }
+    
+    .attachment-meta {
+      color: var(--secondary-color);
+      font-size: 0.875rem;
+    }
+  }
+}
+
+// PDF-safe content wrapper
+.pdf-safe-content {
+  // Remove all problematic CSS properties for PDF generation
+  word-wrap: break-word !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  
+  // Avoid modern CSS properties that OpenHTMLtoPDF doesn't support
+  hyphens: none !important;
+  line-break: auto !important;
+  
+  * {
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+    line-break: auto !important;
+  }
+}
+
+// Comments styling
+.comments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  
+  .comment-item {
+    background: #f8f9fa;
+    border-left: 3px solid var(--primary-color);
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    transition: var(--transition);
+    
+    &:hover {
+      background: #e9ecef;
+    }
+  }
+}
+
+// Findings styling
+.findings-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  
+  .finding-item {
+    background: linear-gradient(135deg, #e3f2fd, #f3f4f6);
+    border-left: 4px solid var(--info-color);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    transition: var(--transition);
+    
+    &:hover {
+      transform: translateX(4px);
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+// Attachments grid
+.attachments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  
+  .attachment-card {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    text-align: center;
+    transition: var(--transition);
+    
+    &:hover {
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .btn {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+    
+    .attachment-info {
+      font-size: 0.75rem;
+      color: var(--secondary-color);
+    }
+  }
+}
+
+// Section dividers and titles
+.section-divider {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+  margin: 2rem 0;
+  opacity: 0.3;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--dark-color);
+  margin-bottom: 1.5rem;
+  text-align: center;
+  position: relative;
+  
+  &::after {
+    content: '';
     display: block;
-    max-width: 100%;
+    width: 60px;
+    height: 3px;
+    background: var(--primary-color);
+    margin: 0.5rem auto 0;
+    border-radius: 2px;
   }
-  
-  .d-flex {
-    overflow-x: hidden;
+}
+
+// Linked entities
+.linked-entity {
+  .btn {
+    transition: var(--transition);
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+    }
   }
+}
+
+// Versions section
+.versions-section,
+.annex-section {
+  border: none;
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+}
+
+// Banking-grade version history section
+.versions-section {
+  border: none;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  background: white;
+  border-left: 4px solid var(--primary-color);
   
-  .col-8 {
-    max-width: 100%;
-  }
-  
-  #reportContent,
-  .jh-entity-details,
-  .jh-entity-details dd,
-  .jh-entity-details dt,
-  .jh-entity-details span {
-    word-wrap: break-word;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  
-  .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-  }
-  
-  .annex-table-container {
-    margin-top: 20px;
+  .card-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid var(--border-color);
+    
+    .card-title {
+      color: var(--primary-color);
+      font-weight: 700;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      
+      fa-icon {
+        color: var(--primary-color);
+        margin-right: 0.75rem;
+      }
+      
+      .badge {
+        background: var(--primary-color) !important;
+        color: white !important;
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.875rem;
+        margin-left: 0.5rem;
+      }
+    }
   }
   
   .table {
-    width: 100%;
-    border-collapse: collapse;
+    margin-bottom: 0;
+    
+    thead {
+      background: #f8fafc;
+      
+      th {
+        font-weight: 700;
+        color: var(--secondary-color);
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid var(--border-color);
+        padding: 1rem 0.75rem;
+      }
+    }
+    
+    tbody {
+      tr {
+        transition: var(--transition);
+        
+        &:hover {
+          background: #f8fafc;
+        }
+        
+        td {
+          padding: 1rem 0.75rem;
+          vertical-align: middle;
+          border-bottom: 1px solid #f1f5f9;
+          
+          .badge {
+            font-weight: 700;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            
+            &.bg-primary {
+              background: var(--primary-color) !important;
+              color: white !important;
+              box-shadow: 0 2px 4px rgba(30, 58, 138, 0.2);
+            }
+          }
+          
+          .user-info {
+            display: flex;
+            align-items: center;
+            color: var(--dark-color);
+            font-weight: 500;
+            
+            fa-icon {
+              color: var(--secondary-color);
+              margin-right: 0.5rem;
+            }
+          }
+        }
+      }
+    }
   }
   
-  .table th,
-  .table td {
-    padding: 8px;
-    border: 1px solid #dee2e6;
-    white-space: nowrap;
+  .comments-container {
+      .version-comment {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: var(--border-radius);
+        border-left: 3px solid var(--primary-color);
+        border: 1px solid #e2e8f0;
+        
+        .comment-header {
+          margin-bottom: 0.5rem;
+          
+          .comment-author {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 0.875rem;
+          }
+        }
+        
+        .comment-text {
+          color: var(--dark-color);
+          font-size: 0.875rem;
+          line-height: 1.5;
+        }
+      }
+    }
+}
+
+// Footer actions
+.report-actions-footer {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e9ecef;
+  
+  .btn {
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    transition: var(--transition);
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+    }
+  }
+}
+
+// Empty state
+.empty-state {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  margin: 2rem auto;
+  max-width: 600px;
+  
+  h3 {
+    color: var(--dark-color);
+    font-weight: 600;
   }
   
-  .table th {
-    background-color: #f5f5f5;
-    color: #333;
-    font-weight: bold;
+  p {
+    color: var(--secondary-color);
+    font-size: 1.1rem;
   }
   
-  .table-striped tbody tr:nth-of-type(odd) {
-    background-color: #f9f9f9;
+  .btn {
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    transition: var(--transition);
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .container-fluid {
+    padding: 0 1rem;
   }
   
-  .table-striped tbody tr:hover {
-    background-color: #e9ecef;
+  .entity-details {
+    .col-md-6 {
+      margin-bottom: 1rem;
+    }
   }
+  
+  .attachments-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+}
+
+// Animation and transitions
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.report-details,
+.versions-section,
+.annex-section,
+.upload-section {
+  animation: fadeIn 0.6s ease-out;
+}
+
+// Focus states for accessibility
+.btn:focus,
+.form-control:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+// Print styles - PDF compatible
+@media print {
+  .report-actions,
+  .upload-section,
+  .report-actions-footer,
+  .notification-container {
+    display: none !important;
+  }
+  
+  .fraud-report-detail {
+    background: white !important;
+    box-shadow: none !important;
+  }
+  
+  .card {
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+  
+  .entity-details {
+    dt, dd {
+      page-break-inside: avoid;
+    }
+  }
+  
+  .rich-content {
+    // Use PDF-compatible text wrapping
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  
+  .comments-list,
+  .findings-list {
+    page-break-inside: avoid;
+  }
+  
+  .version-row {
+    page-break-inside: avoid;
+  }
+  
+  // Ensure proper text flow in PDF
+  .content-section {
+    page-break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+  
+  // Hide debug info in print
+  .text-muted:contains("Debug:") {
+    display: none !important;
+  }
+}
   

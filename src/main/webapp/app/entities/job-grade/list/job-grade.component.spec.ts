@@ -64,7 +64,7 @@ describe('JobGrade Management Component', () => {
 
     // THEN
     expect(service.query).toHaveBeenCalled();
-    expect(comp.jobGrades?.[0]).toEqual(expect.objectContaining({ id: 'ABC' }));
+    expect(comp.jobGrade?.[0]).toEqual(expect.objectContaining({ id: 'ABC' }));
   });
 
   describe('trackId', () => {

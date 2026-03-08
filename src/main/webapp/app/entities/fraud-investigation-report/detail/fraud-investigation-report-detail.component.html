@@ -1,307 +1,551 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <div *ngIf="fraudInvestigationReport">
-      <h2 data-cy="fraudInvestigationReportDetailsHeading">
-        <span jhiTranslate="fraudMgtApp.fraudInvestigationReport.detail.title">Fraud Investigation Report</span>
-      </h2>
-
-      <hr />
-
-      <jhi-alert-error></jhi-alert-error>
-
-      <jhi-alert></jhi-alert>
-
-      <button (click)="generatePdf()">Generate PDF</button>
-      <button (click)="generateDocx()" style="margin-left:8px">Generate Word</button>
-      <div style="margin-top:12px;">
-        <label class="me-2">Upload revised Word (.docx):</label>
-        <input type="file" accept=".docx" (change)="onFileSelected($event)" />
-        <button class="btn btn-sm btn-success ms-2" (click)="uploadVersion()">Upload Version</button>
-      </div>
-      <div #reportContent>
-        <dl class="row-md jh-entity-details">
-          <dt><span jhiTranslate="global.field.id">ID</span></dt>
-          <dd>
-            <span>{{ fraudInvestigationReport.id }}</span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.title">Title</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.title"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.task">Task</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.task">
-              <a [routerLink]="['/task', fraudInvestigationReport.task.id, 'view']">{{
-                fraudInvestigationReport.task.title }}</a>
+<section class="fraud-report-detail" *ngIf="fraudInvestigationReport">
+  <header class="report-header">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex align-items-center mb-2">
+            <div class="security-badge me-3">
+              <fa-icon icon="shield-alt" class="me-2"></fa-icon>
+              <span class="security-text">SECURE BANKING SYSTEM</span>
             </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.executiveSummary">Executive Summary</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.executiveSummary"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.introductionAnnex">Introduction Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.introductionAnnex">
-              <a (click)="openFile(fraudInvestigationReport.introductionAnnex, fraudInvestigationReport.introductionAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.introductionAnnexContentType }}, {{
-              byteSize(fraudInvestigationReport.introductionAnnex) }}
+            <div class="classification-badge">
+              <fa-icon icon="lock" class="me-1"></fa-icon>
+              <span>CONFIDENTIAL</span>
             </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.introduction">Introduction</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.introduction"></span>
-          </dd>
-          <dt><span>Introduction Comment</span></dt>
-          <dd>
-            <ng-container *ngIf="fraudInvestigationReport.comments && fraudInvestigationReport.comments.length; else noIntroComments">
-              <ul class="mb-0">
-                <li *ngFor="let c of fraudInvestigationReport.comments">{{ c }}</li>
-              </ul>
-            </ng-container>
-            <ng-template #noIntroComments>-</ng-template>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.objective">Objective</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.objective"></span>
-          </dd>
-          <dt><span>Objective Comment</span></dt>
-          <dd>
-            <ng-container *ngIf="fraudInvestigationReport.objectiveComments && fraudInvestigationReport.objectiveComments.length; else noObjComments">
-              <ul class="mb-0">
-                <li *ngFor="let c of fraudInvestigationReport.objectiveComments">{{ c }}</li>
-              </ul>
-            </ng-container>
-            <ng-template #noObjComments>-</ng-template>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.objectiveAnnex">Objective Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.objectiveAnnex">
-              <a (click)="openFile(fraudInvestigationReport.objectiveAnnex, fraudInvestigationReport.objectiveAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.objectiveAnnexContentType }}, {{
-              byteSize(fraudInvestigationReport.objectiveAnnex) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.scope">Scope</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.scope"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.scopeAnnex">Scope Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.scopeAnnex">
-              <a (click)="openFile(fraudInvestigationReport.scopeAnnex, fraudInvestigationReport.scopeAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.scopeAnnexContentType }}, {{ byteSize(fraudInvestigationReport.scopeAnnex) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.limitation">Limitation</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.limitation"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.limitationAnnex">Limitation Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.limitationAnnex">
-              <a (click)="openFile(fraudInvestigationReport.limitationAnnex, fraudInvestigationReport.limitationAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.limitationAnnexContentType }}, {{
-              byteSize(fraudInvestigationReport.limitationAnnex) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.methodology">Methodology</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.methodology"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.methodologyAnnex">Methodology Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.methodologyAnnex">
-              <a (click)="openFile(fraudInvestigationReport.methodologyAnnex, fraudInvestigationReport.methodologyAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.methodologyAnnexContentType }}, {{
-              byteSize(fraudInvestigationReport.methodologyAnnex) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysis">Finding And Analysis</span>
-          </dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.findingAndAnalysis"></span>
-          </dd>
-          <dt><span>Additional Findings</span></dt>
-          <dd>
-            <ul *ngIf="fraudInvestigationReport.additionalFindings?.length">
-              <li *ngFor="let finding of fraudInvestigationReport.additionalFindings">
-                <span [innerHTML]="finding"></span>
-              </li>
-            </ul>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysisAnnex">Finding And Analysis
-              Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.findingAndAnalysisAnnex">
-              <a (click)="
-                openFile(fraudInvestigationReport.findingAndAnalysisAnnex, fraudInvestigationReport.findingAndAnalysisAnnexContentType)
-              " jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.findingAndAnalysisAnnexContentType }},
-              {{ byteSize(fraudInvestigationReport.findingAndAnalysisAnnex) }}
-            </div>
-          </dd>
-          <dt><span>Additional Attachments</span></dt>
-          <dd>
-            <ul *ngIf="fraudInvestigationReport?.additionalAttachments?.length">
-              <li *ngFor="let attachment of fraudInvestigationReport.additionalAttachments || []; let i = index">
-                <a
-                  *ngIf="fraudInvestigationReport?.additionalAttachmentsContentTypes?.[i]"
-                  [href]="'data:' + (fraudInvestigationReport.additionalAttachmentsContentTypes?.[i] || 'application/octet-stream') + ';base64,' + attachment"
-                  download="attachment-{{ i + 1 }}"
-                >
-                  Download Attachment {{ i + 1 }}
-                </a>
-                <span *ngIf="fraudInvestigationReport?.additionalAttachmentsContentTypes?.[i]">
-                  ({{ fraudInvestigationReport.additionalAttachmentsContentTypes?.[i] }})
-                </span>
-              </li>
-            </ul>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.conclusion">Conclusion</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.conclusion"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.conclusionAnnex">Conclusion Annex</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.conclusionAnnex">
-              <a (click)="openFile(fraudInvestigationReport.conclusionAnnex, fraudInvestigationReport.conclusionAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.conclusionAnnexContentType }}, {{
-              byteSize(fraudInvestigationReport.conclusionAnnex) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.recommendation">Recommendation</span></dt>
-          <dd>
-            <span [innerHTML]="fraudInvestigationReport.recommendation"></span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.recommendationAnnex">Recommendation Annex</span>
-          </dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.recommendationAnnex">
-              <a (click)="openFile(fraudInvestigationReport.recommendationAnnex, fraudInvestigationReport.recommendationAnnexContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.recommendationAnnexContentType }}, {{
-              byteSize(fraudInvestigationReport.recommendationAnnex) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.nameOfMembers">Name Of Members</span></dt>
-          <dd>
-            <span>{{ fraudInvestigationReport.nameOfMembers }}</span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.signature">Signature</span></dt>
-          <dd>
-            <span>{{ fraudInvestigationReport.signature }}</span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.references">References</span></dt>
-          <dd>
-            <div *ngIf="fraudInvestigationReport.references">
-              <a (click)="openFile(fraudInvestigationReport.references, fraudInvestigationReport.referencesContentType)"
-                jhiTranslate="entity.action.open">Open</a>
-              {{ fraudInvestigationReport.referencesContentType }}, {{ byteSize(fraudInvestigationReport.references) }}
-            </div>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.publicationDate">Publication Date</span></dt>
-          <dd>
-            <span>{{ fraudInvestigationReport.publicationDate | formatMediumDatetime }}</span>
-          </dd>
-          <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.author">Author</span></dt>
-          <dd>
-            <span>{{ fraudInvestigationReport.author }}</span>
-          </dd>
-        </dl>
-      </div>
-      <div class="mt-4" *ngIf="versions && versions.length">
-        <h3>Uploaded Versions &amp; Comments</h3>
-        <div class="table-responsive">
-          <table class="table table-sm table-striped">
-            <thead>
-              <tr>
-                <th>Version</th>
-                <th>Uploaded By</th>
-                <th>Uploaded At</th>
-                <th>Comments</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let v of versions">
-                <td>{{ v.versionNumber }}</td>
-                <td>{{ v.uploadedBy }}</td>
-                <td>{{ v.uploadedAt | date: 'short' }}</td>
-                <td>
-                  <ng-container *ngIf="v.comments && v.comments.length; else noVersionComments">
-                    <ul class="mb-0">
-                      <li *ngFor="let c of v.comments">
-                        <strong *ngIf="c.author">{{ c.author }}:</strong>
-                        <span>{{ c.text }}</span>
-                      </li>
-                    </ul>
-                  </ng-container>
-                  <ng-template #noVersionComments>-</ng-template>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          </div>
+          <h1 class="report-title" data-cy="fraudInvestigationReportDetailsHeading">
+            <span jhiTranslate="fraudMgtApp.fraudInvestigationReport.detail.title">Fraud Investigation Report</span>
+          </h1>
+          <div class="report-meta">
+            <span class="case-id">Case ID: {{ fraudInvestigationReport.id }}</span>
+            <span class="report-date">{{ fraudInvestigationReport.publicationDate | formatMediumDatetime }}</span>
+          </div>
+        </div>
+        <div class="col-md-4 text-end">
+          <div class="report-actions">
+            <button class="btn me-2" (click)="generatePdf()" title="Generate PDF" [disabled]="loadingState.generatingPdf">
+              <fa-icon [icon]="loadingState.generatingPdf ? 'spinner' : 'file-pdf'" [spin]="loadingState.generatingPdf" class="me-1"></fa-icon>
+              {{ loadingState.generatingPdf ? 'Generating...' : 'PDF' }}
+            </button>
+            <button class="btn me-2" (click)="generateDocx()" title="Generate Word document" [disabled]="loadingState.generatingDocx">
+              <fa-icon [icon]="loadingState.generatingDocx ? 'spinner' : 'file-word'" [spin]="loadingState.generatingDocx" class="me-1"></fa-icon>
+              {{ loadingState.generatingDocx ? 'Generating...' : 'Word' }}
+            </button>
+            <button type="button" [routerLink]="['/fraud-investigation-report', fraudInvestigationReport.id, 'edit']"
+              class="btn btn-primary" title="Edit report">
+              <fa-icon icon="pencil-alt"></fa-icon>
+              <span class="d-none d-md-inline ms-1" jhiTranslate="entity.action.edit">Edit</span>
+            </button>
+          </div>
         </div>
       </div>
-      <div class="annex-table-container">
-        <h1>Annex Table</h1>
-        <div class="table-responsive">
-          <table class="table table-striped">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Title</th>
-                <th>Annex</th>
-              </tr>
-            </thead>
-            <tbody>
-              <ng-container
-                *ngFor="let property of ['introduction', 'objective', 'scope', 'limitation', 'methodology', 'findingAndAnalysis', 'conclusion', 'recommendation']; let i = index">
-                <tr
-                  *ngIf="getProperty(fraudInvestigationReport, property) || getProperty(fraudInvestigationReport, property + 'Annex')">
-                  <td>{{ i + 1 }}</td> 
-                  <td>{{ property | titlecase }}</td>
+    </div>
+  </header>
+
+  <div class="container-fluid">
+    <!-- Notification Toast -->
+    <div class="notification-container" *ngIf="notification">
+      <div class="alert alert-{{ notification.type }} alert-dismissible fade show notification-toast" role="alert">
+        <div class="notification-content">
+          <fa-icon [icon]="notification.type === 'success' ? 'check-circle' : 'exclamation-triangle'" class="me-2"></fa-icon>
+          <span>{{ notification.message }}</span>
+        </div>
+        <button type="button" class="btn-close" (click)="clearNotification()" aria-label="Close"></button>
+      </div>
+    </div>
+
+    <jhi-alert-error></jhi-alert-error>
+    <jhi-alert></jhi-alert>
+
+    <section class="upload-section card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">
+          <fa-icon icon="upload" class="me-2"></fa-icon>
+          Upload Revised Version
+        </h5>
+        <div class="upload-form">
+          <div class="row align-items-end">
+            <div class="col-md-8">
+              <label for="fileUpload" class="form-label">Upload revised Word (.docx):</label>
+              <input id="fileUpload" type="file" class="form-control" accept=".docx" (change)="onFileSelected($event)" />
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-success w-100" (click)="uploadVersion()" [disabled]="!selectedFile">
+                <fa-icon icon="cloud-upload-alt" class="me-1"></fa-icon>
+                Upload Version
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="report-content" #reportContent>
+      <article class="report-details card mb-4">
+        <div class="card-body">
+          <dl class="row entity-details">
+            <div class="col-md-6">
+              <dt><span jhiTranslate="global.field.id">ID</span></dt>
+              <dd><code>{{ fraudInvestigationReport.id }}</code></dd>
+            </div>
+
+            <div class="col-md-6">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.title">Title</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.title"></div></dd>
+            </div>
+
+            <div class="col-md-6">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.task">Task</span></dt>
+              <dd>
+                <div *ngIf="fraudInvestigationReport.task" class="linked-entity">
+                  <a [routerLink]="['/task', fraudInvestigationReport.task.id, 'view']" 
+                     class="btn btn-sm btn-outline-secondary">
+                    <fa-icon icon="tasks" class="me-1"></fa-icon>
+                    {{ fraudInvestigationReport.task.title }}
+                  </a>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-md-6">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.publicationDate">Publication Date</span></dt>
+              <dd><span class="badge bg-info">{{ fraudInvestigationReport.publicationDate | formatMediumDatetime }}</span></dd>
+            </div>
+
+            <div class="col-md-6">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.author">Author</span></dt>
+              <dd><span class="author-name">{{ fraudInvestigationReport.author }}</span></dd>
+            </div>
+
+            <div class="col-12">
+              <hr class="section-divider" />
+              <h3 class="section-title">Report Content</h3>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.executiveSummary">Executive Summary</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.executiveSummary"></div></dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.introduction">Introduction</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.introduction"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.introductionAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.introductionAnnex">Introduction Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.introductionAnnex, fraudInvestigationReport.introductionAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.introductionAnnexContentType }}, {{ byteSize(fraudInvestigationReport.introductionAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span>Introduction Comments</span></dt>
+              <dd>
+                <ng-container *ngIf="fraudInvestigationReport.comments && fraudInvestigationReport.comments.length; else noIntroComments">
+                  <ul class="comments-list">
+                    <li *ngFor="let c of fraudInvestigationReport.comments" class="comment-item">
+                      <fa-icon icon="comment" class="me-2 text-muted"></fa-icon>
+                      {{ c }}
+                    </li>
+                  </ul>
+                </ng-container>
+                <ng-template #noIntroComments><span class="text-muted">No comments</span></ng-template>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.objective">Objective</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.objective"></div></dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span>Objective Comments</span></dt>
+              <dd>
+                <ng-container *ngIf="fraudInvestigationReport.objectiveComments && fraudInvestigationReport.objectiveComments.length; else noObjComments">
+                  <ul class="comments-list">
+                    <li *ngFor="let c of fraudInvestigationReport.objectiveComments" class="comment-item">
+                      <fa-icon icon="comment" class="me-2 text-muted"></fa-icon>
+                      {{ c }}
+                    </li>
+                  </ul>
+                </ng-container>
+                <ng-template #noObjComments><span class="text-muted">No comments</span></ng-template>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.objectiveAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.objectiveAnnex">Objective Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.objectiveAnnex, fraudInvestigationReport.objectiveAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.objectiveAnnexContentType }}, {{ byteSize(fraudInvestigationReport.objectiveAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.scope">Scope</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.scope"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.scopeAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.scopeAnnex">Scope Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.scopeAnnex, fraudInvestigationReport.scopeAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.scopeAnnexContentType }}, {{ byteSize(fraudInvestigationReport.scopeAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.limitation">Limitation</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.limitation"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.limitationAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.limitationAnnex">Limitation Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.limitationAnnex, fraudInvestigationReport.limitationAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.limitationAnnexContentType }}, {{ byteSize(fraudInvestigationReport.limitationAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.methodology">Methodology</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.methodology"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.methodologyAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.methodologyAnnex">Methodology Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.methodologyAnnex, fraudInvestigationReport.methodologyAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.methodologyAnnexContentType }}, {{ byteSize(fraudInvestigationReport.methodologyAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysis">Findings And Analysis</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.findingAndAnalysis"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.additionalFindings?.length">
+              <dt><span>Additional Findings</span></dt>
+              <dd>
+                <ul class="findings-list">
+                  <li *ngFor="let finding of fraudInvestigationReport.additionalFindings" class="finding-item">
+                    <fa-icon icon="search" class="me-2 text-info"></fa-icon>
+                    <span class="pdf-safe-content" [innerHTML]="finding"></span>
+                  </li>
+                </ul>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.findingAndAnalysisAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.findingAndAnalysisAnnex">Findings And Analysis Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.findingAndAnalysisAnnex, fraudInvestigationReport.findingAndAnalysisAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.findingAndAnalysisAnnexContentType }}, {{ byteSize(fraudInvestigationReport.findingAndAnalysisAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport?.additionalAttachments?.length">
+              <dt><span>Additional Attachments</span></dt>
+              <dd>
+                <div class="attachments-grid">
+                  <div *ngFor="let attachment of fraudInvestigationReport.additionalAttachments; let i = index" class="attachment-card">
+                    <a 
+                      *ngIf="fraudInvestigationReport?.additionalAttachmentsContentTypes?.[i]"
+                      [href]="'data:' + (fraudInvestigationReport.additionalAttachmentsContentTypes?.[i] || 'application/octet-stream') + ';base64,' + attachment"
+                      download="attachment-{{ i + 1 }}"
+                      class="btn btn-outline-primary">
+                      <fa-icon icon="download"></fa-icon>
+                      Attachment {{ i + 1 }}
+                    </a>
+                    <div class="attachment-info">
+                      <small class="text-muted">
+                        {{ fraudInvestigationReport.additionalAttachmentsContentTypes?.[i] }}
+                        ({{ byteSize(attachment) }})
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.conclusion">Conclusion</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.conclusion"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.conclusionAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.conclusionAnnex">Conclusion Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.conclusionAnnex, fraudInvestigationReport.conclusionAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.conclusionAnnexContentType }}, {{ byteSize(fraudInvestigationReport.conclusionAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-12 content-section">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.recommendation">Recommendation</span></dt>
+              <dd><div class="pdf-safe-content" [innerHTML]="fraudInvestigationReport.recommendation"></div></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.recommendationAnnex">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.recommendationAnnex">Recommendation Annex</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.recommendationAnnex, fraudInvestigationReport.recommendationAnnexContentType)">
+                    <fa-icon icon="paperclip"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.recommendationAnnexContentType }}, {{ byteSize(fraudInvestigationReport.recommendationAnnex) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="col-md-6">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.nameOfMembers">Name Of Members</span></dt>
+              <dd><span class="member-name">{{ fraudInvestigationReport.nameOfMembers }}</span></dd>
+            </div>
+
+            <div class="col-md-6">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.signature">Signature</span></dt>
+              <dd><span class="signature">{{ fraudInvestigationReport.signature }}</span></dd>
+            </div>
+
+            <div class="col-12 content-section" *ngIf="fraudInvestigationReport.references">
+              <dt><span jhiTranslate="fraudMgtApp.fraudInvestigationReport.references">References</span></dt>
+              <dd>
+                <div class="attachment-info">
+                  <button class="btn btn-sm btn-outline-primary" (click)="openFile(fraudInvestigationReport.references, fraudInvestigationReport.referencesContentType)">
+                    <fa-icon icon="book"></fa-icon>
+                    <span jhiTranslate="entity.action.open">Open</span>
+                  </button>
+                  <span class="attachment-meta">
+                    {{ fraudInvestigationReport.referencesContentType }}, {{ byteSize(fraudInvestigationReport.references) }}
+                  </span>
+                </div>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+
+      <section class="versions-section card mb-4" *ngIf="versions && versions.length">
+        <div class="card-header">
+          <h3 class="card-title mb-0">
+            <fa-icon icon="history" class="me-2"></fa-icon>
+            Version History & Comments
+            <span class="badge bg-secondary ms-2">{{ versions.length }} versions</span>
+          </h3>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Uploaded By</th>
+                  <th>Uploaded At</th>
+                  <th>Comments</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let v of versions; trackBy: trackByVersionId" class="version-row">
+                  <td><span class="badge bg-primary">v{{ v.versionNumber }}</span></td>
                   <td>
-                    <div *ngIf="getProperty(fraudInvestigationReport, property + 'Annex')">
-                      <a (click)="openFile(getProperty(fraudInvestigationReport, property + 'Annex'), 
-                        getProperty(fraudInvestigationReport, property + 'AnnexContentType'))"
-                        jhiTranslate="entity.action.open">Open</a>
-                      {{ getProperty(fraudInvestigationReport, property + 'AnnexContentType') }},
-                      {{ byteSize(getProperty(fraudInvestigationReport, property + 'Annex')) }}
+                    <div class="user-info">
+                      <fa-icon icon="user" class="me-1"></fa-icon>
+                      {{ v.uploadedBy || 'Unknown' }}
+                    </div>
+                  </td>
+                  <td><span class="text-muted">{{ v.uploadedAt | date: 'short' }}</span></td>
+                  <td>
+                    <ng-container *ngIf="v.comments && v.comments.length; else noVersionComments">
+                      <div class="comments-container">
+                        <div *ngFor="let c of v.comments; trackBy: trackByCommentIndex" class="version-comment">
+                          <div class="comment-header">
+                            <strong *ngIf="c.author" class="comment-author">{{ c.author }}:</strong>
+                            <span *ngIf="!c.author" class="comment-author">Anonymous:</span>
+                          </div>
+                          <div class="comment-text">{{ c.text || 'No comment text' }}</div>
+                        </div>
+                      </div>
+                      <!-- Debug info for this version -->
+                      <small class="text-muted d-block mt-1">
+                        Debug: {{ v.comments.length }} comment(s) found
+                      </small>
+                    </ng-container>
+                    <ng-template #noVersionComments>
+                      <span class="text-muted">No comments</span>
+                      <!-- Debug info for empty comments -->
+                      <small class="text-muted d-block mt-1">
+                        Debug: Comments array is empty or null
+                      </small>
+                    </ng-template>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary" 
+                            (click)="downloadVersion(v.id)" 
+                            title="Download version"
+                            [disabled]="loadingState.downloading === v.id">
+                      <fa-icon [icon]="loadingState.downloading === v.id ? 'spinner' : 'download'" 
+                              [spin]="loadingState.downloading === v.id"></fa-icon>
+                      {{ loadingState.downloading === v.id ? 'Downloading...' : 'Download' }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-3">
+            <small class="text-muted">
+              Debug: Found {{ versions.length }} versions. 
+              Total comments: {{ getTotalComments() }}.
+            </small>
+          </div>
+        </div>
+      </section>
+
+      <section class="annex-section card mb-4">
+        <div class="card-header">
+          <h3 class="card-title mb-0">
+            <fa-icon icon="folder-open" class="me-2"></fa-icon>
+            Annex Directory
+          </h3>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Section</th>
+                  <th>Annex Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let property of ['introduction', 'objective', 'scope', 'limitation', 'methodology', 'findingAndAnalysis', 'conclusion', 'recommendation']; let i = index">
+                  <tr *ngIf="getProperty(fraudInvestigationReport, property) || getProperty(fraudInvestigationReport, property + 'Annex')">
+                    <td><span class="badge bg-secondary">{{ i + 1 }}</span></td>
+                    <td><strong>{{ property | titlecase }}</strong></td>
+                    <td>
+                      <span *ngIf="getProperty(fraudInvestigationReport, property + 'Annex')" class="badge bg-success">
+                        <fa-icon icon="paperclip" class="me-1"></fa-icon>
+                        Annex Available
+                      </span>
+                      <span *ngIf="!getProperty(fraudInvestigationReport, property + 'Annex') && getProperty(fraudInvestigationReport, property)" class="badge bg-info">
+                        <fa-icon icon="file-alt" class="me-1"></fa-icon>
+                        Content Only
+                      </span>
+                    </td>
+                    <td>
+                      <button *ngIf="getProperty(fraudInvestigationReport, property + 'Annex')" 
+                        class="btn btn-sm btn-outline-primary" 
+                        (click)="openFile(getProperty(fraudInvestigationReport, property + 'Annex'), getProperty(fraudInvestigationReport, property + 'AnnexContentType'))">
+                        <fa-icon icon="eye"></fa-icon>
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+                <tr *ngIf="fraudInvestigationReport?.additionalAttachments?.length">
+                  <td colspan="2" class="fw-bold">
+                    <fa-icon icon="paperclip" class="me-2"></fa-icon>
+                    Additional Attachments
+                  </td>
+                  <td>
+                    <span class="badge bg-warning">{{ fraudInvestigationReport.additionalAttachments?.length || 0 }} files</span>
+                  </td>
+                  <td>
+                    <div class="btn-group">
+                      <button *ngFor="let attachment of fraudInvestigationReport.additionalAttachments; let i = index" 
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="openFile(attachment, fraudInvestigationReport.additionalAttachmentsContentTypes?.[i])">
+                        <fa-icon icon="download"></fa-icon>
+                        {{ i + 1 }}
+                      </button>
                     </div>
                   </td>
                 </tr>
-              </ng-container>
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </section>
+    </main>
+
+    <footer class="report-actions-footer">
+      <div class="d-flex justify-content-between">
+        <button type="button" (click)="previousState()" class="btn btn-secondary" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left"></fa-icon>
+          <span jhiTranslate="entity.action.back">Back</span>
+        </button>
       </div>
-
-
-      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
-        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
-      </button>
-
-      <button type="button" [routerLink]="['/fraud-investigation-report', fraudInvestigationReport.id, 'edit']"
-        class="btn btn-primary">
-        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
-      </button>
-
-      
-      <!-- <button type="button" [routerLink]="['/fraud-investigation-report', fraudInvestigationReport.id, 'edit']"
-        class="btn btn-primary">
-        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;
-        <span>Comment</span>
-      </button>
-      <button type="button" [routerLink]="['/fraud-investigation-report', fraudInvestigationReport.id, 'edit']"
-        class="btn btn-danger">
-        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span>Approve</span>
-      </button> -->
-    </div>
+    </footer>
   </div>
-</div>
+</section>
+
+<section class="empty-state text-center py-5" *ngIf="!fraudInvestigationReport">
+  <div class="container">
+    <fa-icon icon="file-alt" size="3x" class="text-muted mb-3"></fa-icon>
+    <h3 class="text-muted">Report Not Found</h3>
+    <p class="text-muted">The fraud investigation report you're looking for doesn't exist or has been removed.</p>
+    <button type="button" (click)="previousState()" class="btn btn-primary">
+      <fa-icon icon="arrow-left"></fa-icon>
+      <span jhiTranslate="entity.action.back">Back</span>
+    </button>
+  </div>
+</section>

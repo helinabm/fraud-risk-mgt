@@ -1,36 +1,38 @@
 <div>
-  <h2 id="page-heading" data-cy="WhistleBlowerReportHeading">
-    <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.title">Whistle Blower Reports</span>
+  <h2>Rejected Whistle Blower Reports</h2>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="loadRejectedReports()" [disabled]="isLoading">
-        <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
-        <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.refreshListLabel">Refresh list</span>
-      </button>
+  <ng-container>
+    <button class="filter-button" (click)="showFilters = !showFilters" [attr.aria-expanded]="showFilters">
+      <fa-icon [icon]="showFilters ? 'chevron-circle-up' : 'chevron-circle-down'"></fa-icon>
+      {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+    </button>
 
-      <button id="jh-create-entity" data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-whistle-blower-report"
-        [routerLink]="['/whistle-blower-report/new']">
-        <fa-icon icon="plus"></fa-icon>
-        <span jhiTranslate="fraudMgtApp.whistleBlowerReport.home.createLabel"> Create a new Whistle Blower Report
-        </span>
-      </button>
-    </div>
-  </h2>
-  <!-- <input type="text" placeholder="Filter by Region" [(ngModel)]="searchQuery" #filterInput> -->
-  <div class="filter-container" >
-    <input class="filter-input" type="text" placeholder="Filter by Name" [(ngModel)]="nameFilter">
-    <select class="filter-dropdown" [(ngModel)]="genderFilter">
-      <option value="">Filter by Gender</option>
-      <option value="MALE">Male</option>
-      <option value="FEMALE">Female</option>
-    </select>
-    <input class="filter-input" type="text" placeholder="Filter by Email" [(ngModel)]="emailFilter">
-    <input class="filter-input" type="text" placeholder="Filter by Phone" [(ngModel)]="phoneFilter">
-    <input class="filter-input" type="text" placeholder="Filter by Organization" [(ngModel)]="organizationFilter">
-    <button class="filter-button" (click)="filterResults()">Search</button>
-    <button class="filter-button" (click)="cancelSearch()">Clear</button>
-  </div>
+    <form (ngSubmit)="filterResults()" class="filter-container" *ngIf="showFilters">
+      <input class="filter-input" type="text" placeholder="Filter by Name" [(ngModel)]="nameFilter" name="nameFilter" />
+      <select class="filter-dropdown" [(ngModel)]="genderFilter" name="genderFilter">
+        <option value="">Filter by Gender</option>
+        <option value="MALE">Male</option>
+        <option value="FEMALE">Female</option>
+      </select>
+      <input class="filter-input" type="text" placeholder="Filter by Email" [(ngModel)]="emailFilter"
+        name="emailFilter" />
+      <input class="filter-input" type="text" placeholder="Filter by Phone" [(ngModel)]="phoneFilter"
+        name="phoneFilter" />
+      <input class="filter-input" type="text" placeholder="Filter by Organization" [(ngModel)]="organizationFilter"
+        name="organizationFilter" />
+      <input class="filter-input" type="text" placeholder="Filter by Report Type" [(ngModel)]="reportTypeFilter"
+        name="reportTypeFilter" />
+      <input class="filter-input" type="text" placeholder="Filter by Status" [(ngModel)]="reportStatusFilter"
+        name="reportStatusFilter" />
+      <input class="filter-input" type="text" placeholder="Filter by Description" [(ngModel)]="descriptionFilter"
+        name="descriptionFilter" />
+
+      <div class="filter-actions">
+        <button type="submit" class="filter-button">Search</button>
+        <button type="reset" class="filter-button" (click)="cancelSearch()">Clear</button>
+      </div>
+    </form>
+  </ng-container>
   <!-- <div *ngIf="isLoading">
     Loading...
   </div> -->
@@ -156,7 +158,7 @@
           </tr>
         </thead>
         <tbody>
-          <ng-container *ngFor="let whistleBlowerReport of whistleBlowerReports; trackBy: trackId">
+          <ng-container *ngFor="let whistleBlowerReport of (filteredNameList.length > 0 ? filteredNameList : whistleBlowerReports); trackBy: trackById">
             <tr data-cy="entityTable">
               <!-- <span *ngIf="whistleBlowerReport.reportStatus !== 'IN_PROGRESS'" /> -->
               <!-- <td>
@@ -222,36 +224,74 @@
                 </div>
               </td>
               <td class="text-end">
-                <div class="btn-group">
-                  <button type="submit" [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'view']"
-                    class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye"></fa-icon>
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                <div data-bs-display="static">
+                  <button id="actionsDropdown{{ whistleBlowerReport.id }}" data-bs-toggle="dropdown" aria-expanded="false"
+                    style="border: none; background: none; padding: 0; cursor: pointer; font-size: 24px; font-weight: bold;">
+                    &#8230;
                   </button>
+                  <ul class="dropdown-menu" [attr.aria-labelledby]="'actionsDropdown' + whistleBlowerReport.id">
+                    <li>
+                      <button class="dropdown-item" (click)="openQuickView(whistleBlowerReport)">
+                        <fa-icon icon="eye" class="me-2"></fa-icon>
+                        <span>Quick View</span>
+                      </button>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'view']"
+                        data-cy="entityDetailsButton">
+                        <fa-icon icon="eye" class="me-2"></fa-icon>
+                        <span jhiTranslate="entity.action.view">View</span>
+                      </a>
+                    </li>
 
-                  <button *jhiHasAnyAuthority="['ROLE_ADMIN']" type="submit"
-                    [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'edit']"
-                    class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt"></fa-icon>
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
-                  </button>
-                  <!-- <button *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']" type="submit"
-                  (click)="onAssignButtonClick(whistleBlowerReport)" class="btn btn-info btn-sm"
-                  data-cy="entityAssignButton">
-                  <fa-icon icon="pencil-alt"></fa-icon>
-                  <span class="d-none d-md-inline" jhiTranslate="entity.action.assign">Assign</span>
-                </button> -->
-                  <!-- <button type="submit" (click)="rejectWhistleBlower(whistleBlowerReport)" class="btn btn-danger btn-sm"
-                  data-cy="entityRejectButton">
-                  <fa-icon icon="times"></fa-icon>
-                  <span class="d-none d-md-inline">Reject</span>
-                </button> -->
-                  <!-- <button (click)="updateReportStatus(whistleBlowerReport.id, ReportStatus.REJECTED)">Reject Report</button> -->
-                  <!-- <button type="submit" (click)="delete(whistleBlowerReport)" class="btn btn-danger btn-sm"
-                  data-cy="entityDeleteButton">
-                  <fa-icon icon="times"></fa-icon>
-                  <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
-                </button> -->
+                    <li *jhiHasAnyAuthority="['ROLE_ADMIN']">
+                      <a class="dropdown-item" [routerLink]="['/whistle-blower-report', whistleBlowerReport.id, 'edit']"
+                        data-cy="entityEditButton">
+                        <fa-icon icon="pencil-alt" class="me-2"></fa-icon>
+                        <span jhiTranslate="entity.action.edit">Edit</span>
+                      </a>
+                    </li>
+
+                    <!-- Assign -->
+                    <li 
+                      *jhiHasAnyAuthority="['ROLE_ADMIN', 'ROLE_PRESIDENT', 'ROLE_VICE_PRESIDENT']"
+                    >
+                      <button 
+                        class="dropdown-item" 
+                        (click)="onAssignButtonClick(whistleBlowerReport)"
+                        [disabled]="!getAssignButtonState(whistleBlowerReport).enabled"
+                        [title]="getAssignButtonState(whistleBlowerReport).reason || 'Assign this report to a director or manager'"
+                      >
+                        <fa-icon icon="tasks" class="me-2"></fa-icon>
+                        <span jhiTranslate="entity.action.assign">Assign</span>
+                        <span *ngIf="!getAssignButtonState(whistleBlowerReport).enabled" class="ms-2 badge bg-warning text-dark">
+                          {{ getAssignButtonState(whistleBlowerReport).reason }}
+                        </span>
+                      </button>
+                    </li>
+
+                    <li>
+                      <button 
+                        class="dropdown-item" 
+                        (click)="rejectWhistleBlower(whistleBlowerReport)"
+                        [disabled]="!getRejectButtonState(whistleBlowerReport).enabled"
+                        [title]="getRejectButtonState(whistleBlowerReport).reason || 'Reject this report'"
+                      >
+                        <fa-icon icon="times" class="me-2"></fa-icon>
+                        <span>Reject</span>
+                        <span *ngIf="!getRejectButtonState(whistleBlowerReport).enabled" class="ms-2 badge bg-warning text-dark">
+                          {{ getRejectButtonState(whistleBlowerReport).reason }}
+                        </span>
+                      </button>
+                    </li>
+
+                    <li *ngIf="whistleBlowerReport">
+                      <button class="dropdown-item" (click)="requestAdditionalInfo(whistleBlowerReport)">
+                        <fa-icon icon="info" class="me-2"></fa-icon>
+                        <span>Request Info</span>
+                      </button>
+                    </li>
+                  </ul>
                 </div>
               </td>
               <!-- </div> -->
@@ -259,8 +299,8 @@
           </ng-container>
         </tbody>
       </table>
-      <a (click)="back()">Back</a>
     </div>
+    <a (click)="back()">Back</a>
 
     <div *ngIf="whistleBlowerReports && whistleBlowerReports.length > 0">
       <div class="d-flex justify-content-center">
@@ -274,3 +314,40 @@
     </div>
   </div>
 </div>
+
+<ng-template #quickView>
+  <div class="offcanvas-header d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+    <h5 class="mb-0">Report</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="clearQuickView()"></button>
+  </div>
+  <div class="offcanvas-body p-3" *ngIf="selectedReport">
+    <div class="mb-3">
+      <div class="fw-semibold">{{ selectedReport.fullName }}</div>
+      <div class="text-muted">{{ selectedReport.emailAdress }} • {{ selectedReport.phone }}</div>
+    </div>
+    <div class="mb-3">
+      <span class="badge bg-secondary me-2">{{ selectedReport.reportType }}</span>
+      <span class="badge bg-info">{{ selectedReport.reportStatus }}</span>
+    </div>
+    <div class="mb-3">
+      <div class="fw-semibold mb-1">Message</div>
+      <div class="border rounded p-2" style="max-height: 200px; overflow:auto;">
+        {{ selectedReport.message }}
+      </div>
+    </div>
+    <div class="mb-3" *ngIf="selectedReport.attachment">
+      <div class="fw-semibold mb-1">Attachment</div>
+      <a (click)="openFile(selectedReport.attachment, selectedReport.attachmentContentType)">Open</a>
+      <span class="text-muted ms-2">{{ selectedReport.attachmentContentType }}, {{ byteSize(selectedReport.attachment)
+        }}</span>
+    </div>
+    <div class="d-grid gap-2 mt-4">
+      <a class="btn btn-primary" [routerLink]="['/whistle-blower-report', selectedReport.id, 'assign']">Assign</a>
+      <button class="btn btn-success" (click)="createTaskFromReport(selectedReport)">Create Task & Assign</button>
+      <a class="btn btn-outline-secondary" [routerLink]="['/whistle-blower-report', selectedReport.id, 'view']">View
+        Full</a>
+      <button class="btn btn-outline-danger" (click)="rejectWhistleBlower(selectedReport)">Reject</button>
+      <button class="btn btn-outline-warning" (click)="requestAdditionalInfo(selectedReport)">Request Info</button>
+    </div>
+  </div>
+</ng-template>

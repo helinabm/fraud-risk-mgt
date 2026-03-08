@@ -48,6 +48,43 @@
   //display: block;
 }
 
+/* Styling for new/unviewed reports */
+.table tbody tr.fw-bold {
+  background-color: #fff3cd; /* Light yellow background */
+  border-left: 4px solid #ffc107; /* Yellow left border indicator */
+  
+  &:hover {
+    background-color: #ffe69c; /* Slightly darker on hover */
+  }
+}
+
+/* New report badge */
+.table-active {
+  font-weight: 600;
+  
+  td {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+/* Disabled button styling in dropdown */
+.dropdown-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  
+  &:hover {
+    background-color: transparent;
+    color: #6c757d;
+  }
+}
+
+/* Badge for disabled reasons */
+.dropdown-item .badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
 .fraud-report-table th,
 .fraud-report-table td {
   padding: 0.75rem;
